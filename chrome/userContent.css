@@ -1,0 +1,202 @@
+/**
+ * Spatium for Zen Browser: pages inside the browser.
+ *
+ * Built-in pages (settings, add-ons, errors, reader view) and four websites: DuckDuckGo, Gmail,
+ * Discord, and plain text or picture files. Every other website keeps its own look.
+ * Each block starts with @-moz-document, which says what addresses it is for. To turn one off,
+ * delete the block.
+ */
+
+/* no white flash when a tab opens */
+@-moz-document url("about:blank") {
+  html, body { background: #000 !important; }
+}
+
+/* New tab and home page: black with the galaxy picture */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  body {
+    --newtab-background-color: #000 !important;
+    --newtab-background-color-secondary: #1e1e20 !important;
+    --newtab-text-primary-color: #dcddde !important;
+    --newtab-text-secondary-color: #8a8a8e !important;
+    background: #000 url("spatium/galaxy.svg") center / cover no-repeat !important;
+    background-attachment: fixed !important;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", sans-serif !important;
+  }
+
+  /* search box: dark and rounded */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input {
+    background-color: rgba(30, 30, 32, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 8px !important;
+    color: #dcddde !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(6px) !important;
+  }
+  .search-wrapper .search-handoff-button:hover,
+  .search-wrapper input:focus {
+    border-color: rgba(255,255,255,.3) !important;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* shortcuts as small round tiles */
+  .top-site-outer .tile {
+    background-color: rgba(30, 30, 32, 0.75) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  }
+  .top-site-outer:hover .tile {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 14px rgba(255, 255, 255, 0.25) !important;
+  }
+  .top-site-outer .title { color: #8a8a8e !important; }
+
+  /* hide the clutter: stories, sponsored stuff, logo */
+  .ds-outer-wrapper-breakpoint-override,
+  .ds-layout,
+  section.pocket,
+  .sponsored-label,
+  .logo-and-wordmark,
+  .personalize-button { display: none !important; }
+}
+
+/* ================= Zen's own pages (settings, add-ons, library) in black/white ================= */
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-background: #000000 !important;
+    --in-content-box-background: #111113 !important;
+    --in-content-box-background-hover: #1a1a1d !important;
+    --in-content-box-info-background: #111113 !important;
+    --in-content-text-color: #e4e4e8 !important;
+    --in-content-deemphasized-text: #8a8a8e !important;
+    --in-content-border-color: rgba(255,255,255,.1) !important;
+    --in-content-primary-button-background: #ffffff !important;
+    --in-content-primary-button-text-color: #000000 !important;
+    --in-content-primary-button-background-hover: #dcdcdc !important;
+    --in-content-accent-color: #ffffff !important;
+    --in-content-link-color: #ffffff !important;
+    --in-content-focus-outline-color: #ffffff !important;
+    --color-accent-primary: #ffffff !important;
+    --color-accent-primary-hover: #dcdcdc !important;
+    --color-accent-primary-active: #c4c4c8 !important;
+    --color-accent-primary-selected: #ffffff !important;
+    --text-color-accent-primary-selected: #000000 !important;
+    --button-background-color-primary: #ffffff !important;
+    --button-background-color-primary-hover: #dcdcdc !important;
+    --button-background-color-primary-active: #c4c4c8 !important;
+    --button-text-color-primary: #000000 !important;
+    --button-text-color-primary-hover: #000000 !important;
+    --button-text-color-primary-active: #000000 !important;
+    --link-color: #ffffff !important;
+    --link-color-hover: #dcdcdc !important;
+    --link-color-active: #c4c4c8 !important;
+    --link-color-visited: #c4c4c8 !important;
+    --focus-outline-color: #ffffff !important;
+    --text-color: #e4e4e8 !important;
+    --text-color-deemphasized: #9a9aa0 !important;
+    --border-color: rgba(255,255,255,.16) !important;
+    --zen-primary-color: #ffffff !important;
+    --zen-colors-primary: #1a1a1d !important;
+    --zen-colors-secondary: #111113 !important;
+    --zen-colors-tertiary: #000000 !important;
+    --zen-colors-border: rgba(255,255,255,.16) !important;
+    --background-color-canvas: #000000 !important;
+    --background-color-box: #111113 !important;
+    accent-color: #ffffff !important;
+  }
+  html, body { background-color: #000000 !important; }
+}
+
+/* ================= Light scrollbars on every page (still visible on white sites) ================= */
+@-moz-document regexp("(https?|file|about|moz-extension):.*") {
+  :root {
+    scrollbar-color: #a2a2a8 transparent !important;
+  }
+}
+
+
+/* DuckDuckGo: the galaxy picture behind the results */
+@-moz-document regexp("https://(www\\.)?duckduckgo\\.com/.*") {
+  html {
+    background-color: #080808 !important;
+    background-image: url("spatium/galaxy.svg") !important;
+    background-size: min(42vw, 700px) auto !important;
+    background-position: right 8% top 5% !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+  }
+  body { background: transparent !important; }
+}
+/* Image, video and map grids keep their own canvas. */
+@-moz-document regexp("https://(www\\.)?duckduckgo\\.com/.*[?&]ia=(images|videos|maps).*"),
+               regexp("https://(www\\.)?duckduckgo\\.com/.*[?&]iax=(images|videos|maps).*") {
+  html { background-image: none !important; }
+}
+
+/* ================= Never white ================= */
+/* reader view: black page, soft white text */
+@-moz-document url-prefix("about:reader") {
+  :root, body {
+    --main-background: #000000 !important;
+    --main-foreground: #e4e4e8 !important;
+    --link-foreground: #ffffff !important;
+    --visited-link-foreground: #8d8d8d !important;
+    background-color: #000000 !important;
+    color: #e4e4e8 !important;
+  }
+}
+/* plain text / JSON / images opened on their own */
+@-moz-document regexp("(https?|file)://.*\\.(txt|json|log|md|csv)(\\?.*)?") {
+  html, body { background-color: #000000 !important; color: #e4e4e8 !important; }
+}
+@media (prefers-color-scheme: dark) {
+  @-moz-document regexp("(https?|file)://.*\\.(png|jpe?g|gif|webp|avif|svg)(\\?.*)?") {
+    html, body { background: #000000 !important; }
+  }
+}
+/* about:support tables: Firefox prints the headings on white */
+@-moz-document url-prefix("about:support") {
+  th { background-color: #111113 !important; color: #e4e4e8 !important; border-color: rgba(255,255,255,.16) !important; }
+  td { border-color: rgba(255,255,255,.16) !important; }
+  .supported   { background-color: #10301f !important; color: #b9f5d3 !important; }
+  .unsupported { background-color: #3a1518 !important; color: #ffc9cf !important; }
+}
+
+/* ================= Gmail in black =================
+   Gmail's own theme is white, and it has no automatic dark mode. The page is
+   turned upside down (white becomes black) with the colours kept, and pictures,
+   videos and attachments are turned back so they look normal.
+   If you pick Gmail's own dark theme instead, delete this block: it would turn
+   that theme white. */
+@-moz-document url-prefix("https://mail.google.com/mail") {
+  @media screen {
+    /* Zen turns this white over as well, so it shows as black */
+    html { background: #ffffff !important; filter: invert(1) hue-rotate(180deg) !important; }
+    html, body { scrollbar-color: #5d5d57 transparent !important; }
+    img, video, iframe, picture > img, embed, object,
+    [style*="background-image"], [style*="background: url"] { filter: invert(1) hue-rotate(180deg) !important; }
+    /* a picture inside something already turned back must not be turned twice */
+    [style*="background-image"] img, [style*="background: url"] img { filter: none !important; }
+  }
+}
+
+/* ================= Discord with the channel list closed =================
+   Discord keeps its mute, deafen and settings buttons in one row, too wide for
+   the narrow column that is left, so they end up on top of the message box.
+   Stack them above your picture instead. The class names end in a code that
+   changes, so only the first part is matched. */
+@-moz-document domain("discord.com") {
+  [data-collapsed="true"] [class*="panels_"] [class*="container_"]:has(> [class*="buttons_"]) {
+    flex-direction: column-reverse !important;
+    height: auto !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 6px 0 !important;
+  }
+  [data-collapsed="true"] [class*="panels_"] [class*="container_"] > [class*="buttons_"] {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  [data-collapsed="true"] [class*="panels_"] [class*="nameTag_"] { display: none !important; }
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Spatium start page. Your folders and links are in config.js. How it works: docs/HOW-IT-WORKS.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Spatium</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+
+<div id="orbit"></div>
+
+<div id="ui">
+  <div id="clock">00:00</div>
+  <div id="date"></div>
+  <div id="searchbox"><form id="search" method="get" autocomplete="off"><input name="q" aria-label="Search the web" autofocus spellcheck="false"></form></div>
+</div>
+
+<div id="folder" aria-hidden="true">
+  <div class="shade"></div>
+  <button id="back" type="button"></button>
+  <div id="title"><h1 id="foldername"></h1></div>
+  <div id="moons"></div>
+  <div id="links"></div>
+</div>
+
+<!-- plain scripts and not modules: Firefox blocks modules on pages opened from disk. The order matters. -->
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script src="universe.js"></script>
+<script src="clock.js"></script>
+<script src="planets.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

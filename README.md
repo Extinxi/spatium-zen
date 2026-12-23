@@ -1,0 +1,114 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo.svg" alt="Spatium logo: a planet with a ring" width="96">
+  </picture>
+</p>
+
+<h1 align="center">Spatium</h1>
+<p align="center">A black space theme for <a href="https://zen-browser.app">Zen Browser</a>, with a start page where every folder is a planet.</p>
+
+![The start page: nine planets circle the clock and the search bar](docs/assets/home.jpg)
+
+## What it is
+
+Spatium has two parts:
+
+- **A theme.** The whole browser is black with white text and thin white lines: sidebar, tabs, menus, split view, settings and error pages.
+- **A start page.** Your bookmark folders are planets that circle the clock. Click one and its links become moons.
+
+The planets are calculated, not drawn from pictures. They turn, have a night side, and are lit by the galaxy core you see in the corner. The background moves by itself, with a slowly turning galaxy, shooting stars and now and then a comet. Nothing follows the mouse.
+
+| Pointing at a planet | An open folder |
+| --- | --- |
+| ![A planet and its ring with a white outline](docs/assets/outline.jpg) | ![A large planet with two moons](docs/assets/folder.jpg) |
+
+| Zen's settings | A tall window |
+| --- | --- |
+| ![Zen's settings window in black](docs/assets/settings.jpg) | <img src="docs/assets/tall.jpg" alt="The start page in a tall window" width="300"> |
+
+## Set it up
+
+You need Zen Browser. Spatium was tested with Zen 1.27.1b.
+
+### With the installer
+
+This needs [Python](https://www.python.org/downloads/) 3.8 or newer.
+
+1. Download the zip from [Releases](https://github.com/Extinxi/spatium-zen/releases/latest) and unpack it.
+2. Open a terminal in that folder and run `python install.py`. It shows what it would do and writes nothing.
+3. Run `python install.py --apply`. A theme you already had is kept as `*.before-spatium`.
+4. Restart Zen.
+5. The installer prints the address of the start page. Put it in Zen's settings as your home page.
+
+### By hand
+
+1. In Zen, open `about:config`, search for `toolkit.legacyUserProfileCustomizations.stylesheets` and set it to `true`. Without this, Zen ignores theme files.
+2. Open `about:profiles`. Next to the profile that is in use, open the **Root Directory**.
+3. If there is no folder called `chrome`, make one. If you already have a `userChrome.css` or `userContent.css` in it, keep a copy.
+4. Copy everything inside this project's `chrome` folder into it.
+5. Restart Zen.
+6. Open `chrome/spatium/index.html` from your profile in Zen, copy the address, and set it as your home page.
+
+Zen's dark mode should be on.
+
+## Make it yours
+
+Edit `chrome/spatium/config.js` in your profile. It is the only file you need to touch.
+
+```js
+{
+  name: "Games",
+  planet: { kind: "storm", size: 116, ring: true, tilt: 0.42 },
+  links: [
+    { name: "itch.io", url: "https://itch.io/" },
+    { name: "Lichess", url: "https://lichess.org/" },
+  ],
+},
+```
+
+There are nine kinds of planets. The file explains every setting, including the search engine, the texts and the Latin date. Reload the page to see a change.
+
+## Update or remove
+
+- **Update:** download the new version and run `python install.py --apply`. Your `config.js` is never overwritten. By hand, copy everything except `config.js`.
+- **Remove:** run `python install.py --remove`. It puts your old theme back and saves your links. By hand, delete `userChrome.css`, `userContent.css` and the `spatium` folder.
+
+## What it changes on websites
+
+Most websites keep their own look. These are the exceptions, each in its own block in `userContent.css` that you can delete:
+
+| Site | Change |
+| --- | --- |
+| DuckDuckGo | A galaxy behind the results |
+| Gmail | Turned black. Delete this block if you use Gmail's own dark theme, or it turns white |
+| Discord | With the channel list closed, the mute, deafen and settings buttons are stacked so they don't cover the message box |
+| Text and picture files | Black behind them |
+
+## What has been tested
+
+| Checked | How |
+| --- | --- |
+| Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Linux |
+| Every planet and ring can be clicked, and folders open and close | Automatic, same version |
+| No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |
+| The Discord fix | On the real site, in a Chromium browser |
+| The Gmail block | Only on a stand-in page |
+| macOS | Not tested |
+
+You can run the checks yourself: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Known limits: in windows narrower than about 500 pixels some names can touch. Without a working graphics card the planets become plain grey balls.
+
+## Read more
+
+- [How it works](docs/HOW-IT-WORKS.md): what each file does and how the planets are made
+- [Why it is built this way](docs/DESIGN-CHOICES.md): the choices and what was tried first
+- [Problems and fixes](docs/TROUBLESHOOTING.md)
+- [Changelog](CHANGELOG.md)
+
+## License
+
+Spatium is free to use and change for yourself. You may not upload it somewhere else, sell it, or present it as your own. The code is public so you can read it and learn from it, but this is a source-available license and not an open source one. The full text is in [LICENSE.md](LICENSE.md).
+
+Spatium is an independent project and is not connected to Zen Browser or Mozilla.

@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Quick checks that need no browser: balanced CSS, files that exist, working links in the docs, nothing loaded from the internet."""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+problems = []
+
+for css in ROOT.glob("chrome/**/*.css"):
+    text = css.read_text(encoding="utf-8")
+    code = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    if "/*" in code or "*/" in code or code.count("{") != code.count("}"):
+        problems.append(f"{css.name}: a comment or a brace is not closed")
+    for link in re.findall(r'url\("([^"]+)"\)', code):
+        if not re.match(r"(https?|about|file|data|chrome):", link) and not (css.parent / link).exists():
+            problems.append(f"{css.name}: {link} does not exist")
+
+page = ROOT / "chrome/spatium"
+for link in re.findall(r'(?:src|href)="([^"]+)"', (page / "index.html").read_text(encoding="utf-8")):
+    if link.startswith("http"):
+        problems.append(f"index.html loads {link} from the internet")
+    elif not (page / link).exists():
+        problems.append(f"index.html: {link} does not exist")
+
+for doc in ROOT.glob("**/*.md"):
+    for link in re.findall(r'\]\(([^)#\s]+)|(?:src|srcset)="([^"]+)"', doc.read_text(encoding="utf-8")):
+        link = link[0] or link[1]
+        if not link.startswith(("http", "mailto:")) and not (doc.parent / link).exists():
+            problems.append(f"{doc.relative_to(ROOT)}: {link} does not exist")
+
+print("\n".join(problems) or "All files are fine.")
+sys.exit(bool(problems))

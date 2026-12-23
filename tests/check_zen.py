@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [layout] [colours]
+
+  page     every folder opens and closes, planets and rings can be clicked, the mouse doesn't move the view
+  layout   at 44 points of the turn, in seven window shapes, no planet or name covers anything
+  colours  opens Zen's menus, settings and built-in pages and looks for white areas and unreadable text
+
+Without a name, all three run. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
+"""
+import json
+import sys
+from zen_driver import ROOT, Zen
+
+AUDIT = (ROOT / "tests/audit.js").read_text(encoding="utf-8")
+MAIN = "const main = () => [...Services.wm.getEnumerator('navigator:browser')].find((w) => !w.document.documentElement.hasAttribute('zen-little-window'));"
+SHAPES = [(1080, 1900), (1920, 1080), (1400, 900), (1280, 720), (960, 1060), (2000, 1000), (700, 1000)]
+PAGES = ["about:preferences", "about:preferences#privacy", "about:addons", "about:config", "about:profiles", "about:support",
+         "about:processes", "about:about", "about:downloads"]
+# main buttons are white with black text on purpose, and so are switches that are on
+INTENDED = ("button-background", "button#", "zen-settings-button-primary", "toggle-button", "primary")
+
+
+def check_page(zen):
+    r = json.loads(zen.run("""
+      const out = {}, planets = [...document.querySelectorAll('#orbit .planet')], view = () =>
+        ['#space', '.worlds', '#ui'].map((s) => getComputedStyle(document.querySelector(s)).transform).join();
+      const before = view();
+      for (let i = 0; i < 20; i++) document.dispatchEvent(new MouseEvent('mousemove', { clientX: i * 40, clientY: i * 30, bubbles: true }));
+      await sleep(200);
+      out.still = before === view();
+      out.webgl = !document.body.classList.contains('nogl');
+      out.unclickable = planets.filter((p) => { const r = p.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.planet') !== p; }).length;
+      out.folders = {};
+      for (const p of planets) {
+        p.click(); await sleep(120);
+        out.folders[p.getAttribute('aria-label')] = document.querySelectorAll('#moons .planet').length - 1;
+        dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(60);
+      }
+      await sleep(700);
+      out.closed = !document.body.classList.contains('open') && !document.querySelector('#moons .planet');
+      return JSON.stringify(out);"""))
+    print("  ", r)
+    problems = [k for k in ("still", "closed", "webgl") if not r[k]]
+    problems += [f"{n} has no moons" for n, c in r["folders"].items() if c < 1]
+    return problems + ([f"{r['unclickable']} planets can't be clicked"] if r["unclickable"] else [])
+
+
+def check_layout(zen):
+    problems = []
+    for w, h in SHAPES:
+        zen.run("window.resizeTo(args[0], args[1]); window.moveTo(0, 0); await sleep(700); return 1", w, h, browser=True)
+        size, bad = zen.run("""
+          const bad = {}, box = (e) => e.getBoundingClientRect(), count = (k) => (bad[k] = (bad[k] || 0) + 1);
+          const overlap = (a, b, slack) => a.left < b.right - slack && a.right > b.left + slack && a.top < b.bottom - slack && a.bottom > b.top + slack;
+          for (let k = 0; k < 44; k++) {
+            SPATIUM.orbit.ang = (k / 44) * Math.PI * 2; await sleep(45);
+            const ui = ['clock', 'date', 'searchbox'].map((id) => [id, box(document.getElementById(id))]);
+            const all = [...document.querySelectorAll('#orbit .planet')].map((e) => [box(e), box(e.querySelector('.label'))]);
+            all.forEach(([ball, name], i) => {
+              for (const [id, r] of ui) { if (overlap(ball, r, 4)) count('planet on ' + id); if (overlap(name, r, 2)) count('name on ' + id); }
+              if (name.left < 0 || name.right > innerWidth || name.bottom > innerHeight || ball.top < 0) count('outside the window');
+              for (const [ball2, name2] of all.slice(i + 1)) { if (overlap(name, name2, 2)) count('name on name'); if (overlap(name, ball2, 3) || overlap(ball, name2, 3)) count('name on planet'); }
+            });
+          }
+          return [innerWidth + 'x' + innerHeight, bad];""")
+        print(f"   {size}: {bad or 'clear'}")
+        problems += [f"{size} {k} x{n}" for k, n in bad.items()]
+    return problems
+
+
+def check_colours(zen):
+    found = []
+
+    def audit(code, *args):
+        for line in zen.run(MAIN + AUDIT + code, *args, browser=True):
+            if line.startswith("="):
+                print("  ", line[1:])
+            elif "LOWTEXT" in line or not any(ok in line for ok in INTENDED):
+                found.append(line)
+
+    audit("""if (!main()) { OpenBrowserWindow(); await sleep(3000); }
+      const out = []; for (const w of Services.wm.getEnumerator('navigator:browser')) audit(w, 'window', out); return out;""")
+    audit("""const w = main(), out = []; w.gZenUIManager.showToast('zen-share-link-copied-toast', { timeout: 1500 });
+      await sleep(1000); audit(w, 'message', out); return out;""")
+    audit("""const w = main(), d = w.document, out = [], skip = /pictureinpicture|drag|autoscroll/i; let opened = 0;
+      for (const p of d.querySelectorAll('panel[id], menupopup[id]')) {
+        if (p.parentElement?.closest('menupopup') || skip.test(p.id)) continue;
+        try {
+          p.openPopup(d.getElementById('browser'), { position: 'overlap', x: 60, y: 60 });
+          for (let i = 0; i < 8 && p.state !== 'open'; i++) await sleep(25);
+          if (p.state === 'open') {
+            opened++;
+            const only = { querySelectorAll: (q) => [p, ...p.querySelectorAll(q)], createElementNS: (...a) => d.createElementNS(...a) };
+            audit({ document: only, getComputedStyle: (e) => w.getComputedStyle(e) }, p.id, out);
+          }
+          p.hidePopup();
+        } catch (e) {}
+      }
+      return ['=' + opened + ' menus and panels opened', ...out];""")
+    audit("""const s = main().ZenSettings.open(), out = []; await sleep(2000);
+      const tabs = [...s.document.querySelectorAll('.zen-settings-category[data-pane]')];
+      for (const t of tabs) { t.click(); await sleep(350); audit(s, 'settings', out); }
+      s.close(); return ['=' + tabs.length + ' settings pages opened', ...out];""")
+    for url in PAGES:
+        audit("""const w = main(), out = [], t = w.gBrowser.addTrustedTab(args[0]); w.gBrowser.selectedTab = t; await sleep(1300);
+          audit(t.linkedBrowser.contentWindow, args[0], out); w.gBrowser.removeTab(t); return ['=' + args[0] + ' opened', ...out];""", url)
+    return found
+
+
+def main():
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    checks = {"page": check_page, "layout": check_layout, "colours": check_colours}
+    problems = []
+    for name in sys.argv[2:] or checks:
+        print(name)
+        with Zen(sys.argv[1]) as zen:
+            zen.open((zen.profile / "chrome/spatium/index.html").as_uri())
+            zen.run("await sleep(4000); return 1")
+            problems += [f"{name}: {p}" for p in checks[name](zen)]
+    print("\nAll checks passed." if not problems else "\nProblems:\n  " + "\n  ".join(problems))
+    sys.exit(bool(problems))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,399 @@
+/**
+ * style.css: everything on the start page that isn't drawn: clock, search bar, names, buttons.
+ * Black, white and grey only. The planets and the sky come from planets.js and universe.js.
+ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --dim: #8d8d8d;
+  --faint: #5e5e62;
+  --line: rgba(255, 255, 255, 0.35);
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: "Montserrat", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  color: #fff;
+}
+::selection {
+  background: #fff;
+  color: #000;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+canvas {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: arrive 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- home: clock, date, search ---------- */
+#ui {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 27vh;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition:
+    opacity 0.6s,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.6s;
+}
+#ui > * {
+  pointer-events: auto;
+}
+body.open #ui {
+  opacity: 0;
+  transform: scale(0.9);
+  filter: blur(6px);
+  pointer-events: none;
+}
+body.open #ui > * {
+  pointer-events: none;
+}
+#clock {
+  font-weight: 800;
+  font-size: min(10vw, max(128px, 12vh));
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.55),
+    0 0 60px rgba(255, 255, 255, 0.22);
+  animation: rise 1.4s 0.5s ease both;
+}
+#date {
+  margin-top: 2.2vh;
+  font-size: clamp(12px, 1.1vh, 16px);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  color: var(--dim);
+  text-transform: uppercase;
+  animation: rise 1.4s 0.7s ease both;
+}
+#searchbox {
+  margin-top: 4vh;
+  width: min(max(560px, 29vw), 84vw);
+  animation: rise 1.4s 0.9s ease both;
+}
+input {
+  width: 100%;
+  padding: clamp(14px, 1.3vh, 19px) 22px;
+  font: inherit;
+  font-size: clamp(15px, 1.3vh, 18px);
+  letter-spacing: 0.04em;
+  color: #fff;
+  caret-color: #fff;
+  background: rgba(12, 12, 14, 0.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 40px rgba(0, 0, 0, 0.6);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+input::placeholder {
+  color: var(--dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+input:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+input:focus {
+  border-color: #fff;
+  background: rgba(12, 12, 14, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 26px rgba(255, 255, 255, 0.2),
+    0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- planets (drawn by WebGL; the buttons carry label, click and focus) ---------- */
+.worlds {
+  z-index: 0;
+  pointer-events: none;
+  animation: none;
+}
+.planet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  display: block;
+  outline: none;
+  z-index: 1;
+}
+.planet .ball {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: none;
+}
+.nogl .planet .ball {
+  display: block;
+  background: radial-gradient(circle at 30% 28%, #eee 0%, #8a8a8a 30%, #2a2a2a 66%, #070707 100%);
+}
+.nogl .planet:is(:hover, :focus-visible, .on) .ball {
+  outline: 2px solid #fff;
+}
+/* the ring belongs to the planet: pointing at it counts too */
+.planet.ringed::before {
+  content: "";
+  position: absolute;
+  inset: 11% -65%;
+  border-radius: 50%;
+  rotate: var(--tilt, 0deg);
+}
+.planet .label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 14px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 15em;
+  text-align: center;
+  line-height: 1.45;
+  pointer-events: none;
+  font-size: clamp(11px, 1.05vh, 15px);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: #fff;
+  text-shadow:
+    0 0 10px #000,
+    0 0 4px #000;
+}
+.planet.ringed .label {
+  top: calc(100% + 24px);
+}
+.planet.up .label {
+  top: auto;
+  bottom: calc(100% + 14px);
+}
+
+#orbit {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+#orbit .planet {
+  pointer-events: auto;
+  animation: pop 1s ease both;
+}
+body.open #orbit {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+}
+body.open #orbit .planet {
+  pointer-events: none;
+}
+
+/* ---------- system view (one folder) ---------- */
+#folder {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+}
+body.open #folder {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.6s;
+}
+#folder .shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.72) 75%);
+}
+#back {
+  position: absolute;
+  left: 3vw;
+  top: 4vh;
+  font-size: clamp(12px, 1.1vh, 16px);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: var(--dim);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+  z-index: 3;
+}
+#back:hover,
+#back:focus-visible {
+  color: #fff;
+  border-color: #fff;
+  outline: none;
+}
+#title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11vh;
+  text-align: center;
+  z-index: 3;
+}
+#title h1 {
+  font-size: clamp(34px, 5vh, 64px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+}
+#moons {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+#moons .planet {
+  pointer-events: auto;
+}
+#links {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9vh;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 0 10vw;
+  z-index: 3;
+}
+#links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: clamp(13px, 1.25vh, 17px);
+  letter-spacing: 0.06em;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(12, 12, 14, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: rise 0.5s ease both;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#links a:hover,
+#links a:focus-visible {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  outline: none;
+}
+
+/* the page fits its window: a tall one gets a lower clock, a narrow one (split view) a smaller clock and search bar */
+@media (max-aspect-ratio: 1/1) {
+  #ui {
+    top: 33vh;
+  }
+  #date {
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+  }
+  .planet .label {
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+}
+@media (max-width: 1000px) {
+  #searchbox {
+    width: 56vw;
+  }
+  #clock {
+    font-size: min(12vw, 128px);
+  }
+  #date {
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    font-size: 11px;
+    max-width: 62vw;
+    text-align: center;
+  }
+  .planet .label {
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  canvas {
+    animation: none !important;
+    transition: none !important;
+  }
+}
