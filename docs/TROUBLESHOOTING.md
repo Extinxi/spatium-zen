@@ -14,6 +14,8 @@ python install.py --apply --profile "C:\path\to\the\profile"
 
 **Gmail is white.** You are using Gmail's own dark theme. Delete the Gmail block in `userContent.css`, or set Gmail back to its default theme.
 
+**A website looks odd.** Add-ons that restyle websites, such as Zen Internet or Dark Reader, can clash with a block in `userContent.css`. Turn off the add-on for that site to see if it is the cause. If it is, delete the site's block or open an issue and name the add-on.
+
 **Something in the browser is white, grey or blue.** Zen may have changed a name in an update. See the last part of [How it works](HOW-IT-WORKS.md), or open an issue with your Zen version and a screenshot.
 
 **Everything stands still.** That is normal while you work somewhere else: click on the page and it moves again. If it doesn't, open the settings wheel in the lower right corner and turn on Motion. It starts turned off if your system asks for less movement. On Windows, that setting is Accessibility > Visual effects > Animation effects.

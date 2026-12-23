@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (23 December 2026)
+
+- YouTube's narrow menu is no longer cut to a thin strip when the add-on Zen Internet is installed. The fix from 1.1.1 made the menu shrink too far together with that add-on's "mini guide"
+
 ## 1.2.0 (23 December 2026)
 
 The start page has real depth.

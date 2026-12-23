@@ -202,13 +202,15 @@
 }
 
 /* ================= YouTube with the narrow menu =================
-   In a narrow window YouTube can squeeze its wide menu into a strip of icons.
-   The arrows that open and close a group then lie on top of the icons, and the
-   icons in a group stick out to the right. This hides the arrows and puts all
-   icons in one line. It looks at how wide the menu is, so the wide menu keeps
-   its names and arrows. */
+   The menu can be a strip of icons instead of a wide list, for example with the add-on
+   Zen Internet and its "mini guide". The arrows that open and close a group then lie on
+   top of the icons, and the icons in a group stick out to the right. This hides the
+   arrows and puts all icons in one line. It looks at how wide the menu is, so the wide
+   menu keeps its names and arrows.
+   contain-intrinsic-inline-size is needed: a part that is measured this way counts as
+   empty when the menu shrinks to fit, and the strip would then cut off the icons. */
 @-moz-document domain("youtube.com") {
-  ytd-guide-section-renderer { container: guide-section / inline-size !important; }
+  ytd-guide-section-renderer { container: guide-section / inline-size !important; contain-intrinsic-inline-size: 48px !important; }
   @container guide-section (max-width: 120px) {
     ytd-guide-collapsible-section-entry-renderer #expander-collapser-button { display: none !important; }
     ytd-guide-collapsible-section-entry-renderer #header { margin-inline-end: 0 !important; }

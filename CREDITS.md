@@ -23,6 +23,6 @@ Spatium uses no libraries, fonts, pictures or other files made by others.
 
 [Zen Browser](https://zen-browser.app), which is built on Firefox. The variable names in the CSS come from their source code, which is under the Mozilla Public License 2.0. No styles were copied from it.
 
-Zen Browser, Firefox, Gmail, Discord, YouTube and DuckDuckGo are names of their owners. Spatium is not connected to any of them.
+Zen Browser, Firefox, Gmail, Discord, YouTube, DuckDuckGo and Zen Internet are names of their owners. Spatium is not connected to any of them.
 
 Is a credit missing? Write to extinxi@proton.me.

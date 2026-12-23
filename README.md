@@ -102,7 +102,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 | DuckDuckGo | A galaxy behind the results |
 | Gmail | Turned black. Delete this block if you use Gmail's own dark theme, or it turns white |
 | Discord | With the channel list closed, the mute, deafen and settings buttons are stacked so they don't cover the message box |
-| YouTube | In the narrow menu, the arrows no longer lie on top of the icons |
+| YouTube | In the narrow menu, the icons are in one line and no arrows lie on top of them. Also works with the "mini guide" of the add-on Zen Internet |
 | Text and picture files | Black behind them |
 
 ## What has been tested
@@ -113,7 +113,8 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 | Every planet and its ring can be clicked, and folders open and close | Automatic, same version |
 | Everything stops when you click away, change tabs or turn motion off, and starts again | Automatic, same version |
 | No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |
-| The Discord and YouTube fixes | On the real sites, in a Chromium browser. YouTube's narrow menu was forced, because it doesn't show up for everyone |
+| The Discord fix | On the real site, in a Chromium browser |
+| The YouTube fix | On the real site without signing in, in a Chromium browser with Zen Internet's menu styles added, on a video page and the front page. In Zen on a stand-in page |
 | The Gmail block | Only on a stand-in page |
 | macOS | Not tested |
 
