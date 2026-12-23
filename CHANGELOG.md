@@ -11,6 +11,7 @@ The start page has real depth.
 - Planets at the front are about three and a half times as large as at the back
 - A dark giant planet in the lower corner
 - Opening a folder flies to its planet, and closing it flies back
+- The table headings in `about:profiles` are no longer white
 - Your own `config.js` keeps working
 
 ## 1.1.1 (23 December 2026)

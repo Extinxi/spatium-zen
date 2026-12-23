@@ -14,7 +14,7 @@ You may use GitHub's fork button to make a pull request. Please don't upload Spa
    python tests/check_zen.py /path/to/zen
    ```
 
-   `check_zen.py` opens and closes windows for a few minutes. On a Linux server, put `xvfb-run -s "-screen 0 2000x1950x24"` in front. It has only been tried on Linux.
+   `check_zen.py` opens and closes windows for a few minutes. On a Linux server, put `xvfb-run -s "-screen 0 2000x1950x24"` in front. To keep the test windows hidden, set the environment variable `MOZ_HEADLESS` to `1`. It has been tried on Windows and Linux.
 3. Look at the result in a tall and a wide window.
 
 ## Style

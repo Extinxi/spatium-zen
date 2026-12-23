@@ -27,6 +27,7 @@ The planets are calculated, not drawn from pictures:
 - **A living sky.** A galaxy turns slowly behind it all, with small shooting stars now and then. Nothing follows the mouse.
 - **Quiet when you want it.** Everything stops as soon as you click away or change tabs. The settings wheel in the corner has switches for motion and shooting stars.
 - **Fits your window.** The path adapts to tall, wide and split windows.
+- **Clock, date and search bar.** You choose the search engine, and the date can be in Latin. Planets and folders also work with only the keyboard.
 
 It is made to run at your screen's own frame rate.
 
@@ -108,7 +109,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 | Checked | How |
 | --- | --- |
-| Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Linux |
+| Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Windows and Linux |
 | Every planet and its ring can be clicked, and folders open and close | Automatic, same version |
 | Everything stops when you click away, change tabs or turn motion off, and starts again | Automatic, same version |
 | No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |

@@ -154,8 +154,8 @@
     html, body { background: #000000 !important; }
   }
 }
-/* about:support tables: Firefox prints the headings on white */
-@-moz-document url-prefix("about:support") {
+/* tables in about:support and about:profiles: Firefox prints the headings on white */
+@-moz-document url-prefix("about:support"), url-prefix("about:profiles") {
   th { background-color: #111113 !important; color: #e4e4e8 !important; border-color: rgba(255,255,255,.16) !important; }
   td { border-color: rgba(255,255,255,.16) !important; }
   .supported   { background-color: #10301f !important; color: #b9f5d3 !important; }
