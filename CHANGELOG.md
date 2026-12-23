@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (23 December 2026)
+
+- YouTube's narrow menu: the arrows no longer lie on top of the icons, and all icons are in one line
+
 ## 1.1.0 (23 December 2026)
 
 - Runs at your screen's full frame rate instead of 30 frames a second. The sky and the planets are now drawn on one canvas by the graphics card

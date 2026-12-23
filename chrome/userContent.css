@@ -2,7 +2,7 @@
  * Spatium for Zen Browser: pages inside the browser.
  *
  * Built-in pages (settings, add-ons, errors, reader view) and four websites: DuckDuckGo, Gmail,
- * Discord, and plain text or picture files. Every other website keeps its own look.
+ * Discord and YouTube, and plain text or picture files. Every other website keeps its own look.
  * Each block starts with @-moz-document, which says what addresses it is for. To turn one off,
  * delete the block.
  */
@@ -199,4 +199,24 @@
     gap: 4px !important;
   }
   [data-collapsed="true"] [class*="panels_"] [class*="nameTag_"] { display: none !important; }
+}
+
+/* ================= YouTube with the narrow menu =================
+   In a narrow window YouTube can squeeze its wide menu into a strip of icons.
+   The arrows that open and close a group then lie on top of the icons, and the
+   icons in a group stick out to the right. This hides the arrows and puts all
+   icons in one line. It looks at how wide the menu is, so the wide menu keeps
+   its names and arrows. */
+@-moz-document domain("youtube.com") {
+  ytd-guide-section-renderer { container: guide-section / inline-size !important; }
+  @container guide-section (max-width: 120px) {
+    ytd-guide-collapsible-section-entry-renderer #expander-collapser-button { display: none !important; }
+    ytd-guide-collapsible-section-entry-renderer #header { margin-inline-end: 0 !important; }
+    ytd-guide-collapsible-section-entry-renderer #section-items { margin-left: 0 !important; padding-left: 0 !important; }
+    ytd-guide-collapsible-section-entry-renderer #section-items::before { display: none !important; }
+    ytd-guide-entry-renderer { width: 48px !important; }
+    ytd-guide-entry-renderer :is(.title, .guide-entry-count, .arrow-icon) { display: none !important; }
+    /* the dot for new videos sits on the corner of the picture */
+    ytd-guide-entry-renderer #newness-dot { position: absolute !important; top: 6px; right: 4px; margin: 0 !important; }
+  }
 }
