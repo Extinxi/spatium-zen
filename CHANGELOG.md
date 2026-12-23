@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (23 December 2026)
+
+The start page has real depth.
+
+- You see each planet from a different angle as it travels, so rings open and close
+- Planets turn about three times as fast. Clouds move separately from the ground
+- Moons travel in the plane of the ring, pass behind their planet and cast shadows on it
+- The light has a place in the scene: planets at the back are almost fully lit, and at the front you see their night side
+- Planets at the front are about three and a half times as large as at the back
+- A dark giant planet in the lower corner
+- Opening a folder flies to its planet, and closing it flies back
+- Your own `config.js` keeps working
+
 ## 1.1.1 (23 December 2026)
 
 - YouTube's narrow menu: the arrows no longer lie on top of the icons, and all icons are in one line

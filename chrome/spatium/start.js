@@ -49,7 +49,6 @@
     button.setAttribute("aria-label", name);
     if (look.ring) {
       button.classList.add("ringed");
-      button.style.setProperty("--tilt", -axis + "rad"); // so the ring can be clicked too
     }
     const ball = Object.assign(document.createElement("i"), { className: "ball" }); // only seen without WebGL
     const label = Object.assign(document.createElement("span"), { className: "label", textContent: name.toUpperCase() });
@@ -63,16 +62,62 @@
         type, axis, ring: !!look.ring,
         seed: h % 997,
         spin0: ((h >>> 4) % 628) / 100, // where its turn starts
-        rate: TAU / (90 + ((h >>> 12) % 80)), // one turn takes 90 to 170 seconds
-        a: 1, hot: 0,
+        rate: TAU / (30 + ((h >>> 12) % 31)), // one turn takes 30 to 60 seconds
+        a: 1, hot: 0, light: [0, 0, 1],
       },
     };
   }
 
-  /* Puts the world at x,y with size s. light = brightness, z = what is in front.
+  /* ---------- the camera and the light ----------
+     The scene is a flat disc that you look down on from a little above, with the clock in the middle.
+     depth is how close something is: 1 at the front of the disc, 0 in the middle, -1 at the back.
+     side is how far to the right it is, from -1 to 1. */
+
+  /* a after b, for matrices written column by column */
+  const times = (a, b) => [0, 3, 6].flatMap((c) => [0, 1, 2].map((r) => a[r] * b[c] + a[r + 3] * b[c + 1] + a[r + 6] * b[c + 2]));
+  const aroundX = (t) => [1, 0, 0, 0, Math.cos(t), Math.sin(t), 0, -Math.sin(t), Math.cos(t)];
+  const aroundY = (t) => [Math.cos(t), 0, -Math.sin(t), 0, 1, 0, Math.sin(t), 0, Math.cos(t)];
+  const aroundZ = (t) => [Math.cos(t), Math.sin(t), 0, -Math.sin(t), Math.cos(t), 0, 0, 0, 1];
+
+  /* How you see something at that place. Close by you look down on it, far away you see it from the side,
+     and on the left and right you see a different side of it. That is what makes rings open and close.
+     The camera also sways a little, so slowly that you only notice that nothing looks flat. */
+  function lookAt(side, depth) {
+    const down = 0.33 + 0.26 * depth + 0.05 * Math.sin(view.time * 0.11), around = 0.6 * side + 0.08 * Math.sin(view.time * 0.07);
+    return times(aroundX(down), aroundY(around));
+  }
+
+  /* How far below its planet a name must be, in pixels. Under a ring that is wide open it needs more room. */
+  function nameGap(ringed, axis, side, depth, r) {
+    if (!ringed) return 14;
+    const down = 0.33 + 0.26 * depth, z = Math.sin(axis) * Math.sin(0.6 * side);
+    const up = Math.cos(axis) * Math.cos(down) - z * Math.sin(down), towards = Math.cos(axis) * Math.sin(down) + z * Math.cos(down);
+    return 16 + Math.max(0, (2.3 * Math.abs(towards)) / Math.hypot(up, towards) - 1) * r;
+  }
+
+  /* Direction of the light at x,y. The light hangs in the scene, to the upper left and a little in front of
+     the middle. So planets at the back are almost fully lit, and at the front you see part of their night side. */
+  function lightAt(x, y, depth) {
+    const wide = Math.max(innerWidth * 0.36, innerHeight * 0.3);
+    const to = [innerWidth * 0.155 - x, y - innerHeight * 0.115, (0.9 - depth) * wide], far = Math.hypot(...to) || 1;
+    return to.map((n) => n / far);
+  }
+
+  /* Turns a world the way the camera sees it, and lights it. */
+  function pose(world, side, depth, dim = 1) {
+    const { x, y } = world;
+    world.seenAs = times(lookAt(side, depth), aroundZ(world.axis));
+    world.turn = times(world.seenAs, aroundY(world.spin));
+    if (world.type === 2) world.cloudTurn = times(world.seenAs, aroundY(world.spin * 1.18)); // clouds overtake the ground
+    world.light = lightAt(x, y, depth);
+    world.moon = null;
+    world.lit = dim;
+  }
+
+  /* Puts the world at x,y with size s. z = what is in front.
      The button on top of it can't be seen, so it only follows when it is a whole pixel behind.
      That keeps the browser from working out the page again in every frame. */
-  function place(planet, x, y, s, light, z) {
+  function place(planet, x, y, s, z) {
     const { button, world, at } = planet;
     if (Math.abs(at.x - x) + Math.abs(at.y - y) + Math.abs(at.s - s) > 1 || at.z !== z || view.settling) {
       Object.assign(at, { x, y, s, z });
@@ -80,7 +125,7 @@
       button.style.transform = `translate(${(x - s / 2).toFixed(1)}px,${(y - s / 2).toFixed(1)}px)`;
       button.style.zIndex = z;
     }
-    Object.assign(world, { x, y, r: s / 2, lit: light, z, spin: world.spin0 + view.time * world.rate });
+    Object.assign(world, { x, y, r: s / 2, z, spin: world.spin0 + view.time * world.rate });
     const selected = button.matches(":hover,:focus-visible,.on") ? 1 : 0;
     world.hot = glide(world.hot, selected, 0.06); // the outline fades in
   }
@@ -92,10 +137,10 @@
     // a name that changes sides fades out first and comes back on the other side
     name.shown = glide(name.shown, name.above === above ? 1 : 0, 0.08);
     if (name.above !== above && name.shown < 0.02) name.above = above;
-    const gap = world.ring ? 24 : 14, half = label.offsetHeight / 2, wide = label.offsetWidth / 2 + 4;
+    const gap = planet.gap || 14, half = label.offsetHeight / 2, wide = label.offsetWidth / 2 + 4;
     name.x = Math.max(wide, Math.min(innerWidth - wide, world.x)); // names stay inside the window
     name.y = world.y + (name.above ? -1 : 1) * (world.r + gap + half);
-    name.a = strength * name.shown * world.a * (world.seen || 0);
+    name.a = strength * name.shown * (world.a < 1 ? world.a : 1) * (world.seen || 0);
     if (!stage) label.style.opacity = strength;
   }
 
@@ -108,8 +153,12 @@
   }
 
   /* ---------- home view ---------- */
+  /* A planet at the front is drawn this many times as big as one halfway, and at the back that much smaller:
+     about three and a half times from front to back. */
+  const nearness = (k) => k ** 1.65;
+
   /* what every part needs to know about this frame */
-  const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, open: 0, moving: true, gliding: false, settling: true };
+  const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, fly: 0, open: 0, moving: true, gliding: false, settling: true };
   let paused = false, speed = 1, age = 0; // speed: 1 = the planets travel, 0 = they wait
   let sky = null, stage = null;
   if (SPATIUM.gl) {
@@ -128,8 +177,18 @@
   const satellites = folders.flatMap((folder, i) =>
     (folder.planet?.satellites || []).map((s, n) => ({
       ...s, planet: planets[i], start: i * 2.1 + n * 2.6,
-      world: { type: n % 2 ? 8 : 7, ring: false, axis: 0.1, seed: 200 + i * 37 + n, hot: 0 },
+      world: { type: n % 2 ? 8 : 7, ring: false, axis: 0.1, seed: 200 + i * 37 + n, hot: 0, light: [0, 0, 1] },
     })));
+
+  /* One giant that is not a folder. It hangs far below the others with its night side towards you,
+     and gives everything else its size. */
+  const giant = { type: 0, axis: 0.5, ring: false, seed: 411, hot: 0, a: 1, z: 0, look: [0.05, 0.05, 0, 0] };
+  function placeGiant() {
+    const W = innerWidth, H = innerHeight, size = Math.max(H * 0.95, W * 0.5), away = 1 + 0.35 * view.open;
+    Object.assign(giant, { x: W * (0.5 + 0.43 * away), y: H * 0.5 + (H * 0.27 + size) * away, r: size * away, most: Math.min(size, 700), spin: view.time * (TAU / 400) });
+    pose(giant, 0.6, 0.3, 1.5 - 0.9 * view.open);
+    giant.light = [-0.29, 0.29, -0.912]; // from behind, so only the edge is bright
+  }
 
   /* the planets wait while you point at one, so it doesn't slide away from the mouse */
   const hold = (box, set) => {
@@ -160,7 +219,7 @@
     });
     const gear = $("wheel");
     blocks.push([gear.offsetLeft - 4, gear.offsetTop - 4, W, H]);
-    const labels = planets.map((p) => [p.label.offsetWidth / 2, p.label.offsetHeight, p.world.ring]);
+    const labels = planets.map((p) => [p.label.offsetWidth / 2, p.label.offsetHeight, p.world.ring, p.world.axis]);
     const [x1, y1, x2, y2] = blocks[1]; // the date: the sky keeps dark behind it
     view.quiet = [W / 2, (y1 + y2) / 2, (x2 - x1) / 2 + 14, (y2 - y1) / 2 + 8];
 
@@ -184,8 +243,9 @@
         let before = null;
         for (let i = 0; i <= planets.length; i++) { // <= so the last one is compared with the first
           const n = i % planets.length;
-          const [x, y, near] = SPATIUM.onOrbit((step / 60) * TAU + (i * TAU) / planets.length);
-          const r = planets[n].size * k * 0.36 * near, [lw, lh, ring] = labels[n], top = y + r + (ring ? 24 : 14);
+          const angle = (step / 60) * TAU + (i * TAU) / planets.length, [x, y, near] = SPATIUM.onOrbit(angle);
+          const r = planets[n].size * k * 0.36 * nearness(near), [lw, lh, ring, axis] = labels[n];
+          const top = y + r + nameGap(ring, axis, Math.cos(angle), Math.sin(angle), r);
           const ball = [x - r, y - r, x + r, y + r], name = [x - lw, top, x + lw, top + lh];
           const side = ring ? r * 2.1 : Math.max(r, lw * 0.8);
           if (x - side < 4 || x + side > W - 4 || name[3] > H - 4 || ball[1] < 4) bad++;
@@ -211,39 +271,72 @@
 
   /* Where everything in the home view is now. Fills the lists of what to draw. */
   function placeHome(worlds, names) {
-    const k = layout(), here = 1 - view.open;
+    const k = layout(), here = Math.max(0, 1 - view.open * 1.6);
+    if (big) target.k = k;
     planets.forEach((planet, i) => {
       const angle = orbit.ang + (i * TAU) / planets.length;
       const depth = (Math.sin(angle) + 1) / 2; // 0 at the back, 1 at the front
-      const [x, y, near] = SPATIUM.onOrbit(angle);
+      let [x, y, near] = SPATIUM.onOrbit(angle);
+      let size = planet.size * k * 0.72 * nearness(near);
+      planet.world.most = planet.size * k * 0.36 * nearness(1 / (1 - orbit.e));
+      if (big && view.open > 0) [x, y, size] = flyPast(planet, x, y, size, near);
       const arrived = choices.motion ? Math.min(1, Math.max(0, age * 1.6 - 0.5 - i * 0.1)) : 1; // they appear one by one
       if (arrived < 1) view.gliding = true;
-      planet.world.a = here * arrived;
-      place(planet, x, y, planet.size * k * 0.72 * near, 0.6 + 0.5 * depth, 2 + Math.round(depth * 100) * 2);
+      planet.world.a = planet === target.planet ? 0 : here * arrived; // the open one is drawn by placeFolder
+      place(planet, x, y, size, 2 + Math.round(depth * 100) * 2);
+      pose(planet.world, Math.cos(angle), Math.sin(angle), 0.7 + 0.4 * depth);
+      planet.gap = nameGap(planet.world.ring, planet.world.axis, Math.cos(angle), Math.sin(angle), size / 2);
+      if (planet.world.ring && Math.abs((planet.at.gap || 0) - planet.gap) > 0.5) { // the ring can be clicked too, so the button follows its shape
+        const [, , , right, up, towards] = planet.world.seenAs, css = planet.button.style;
+        planet.at.gap = planet.gap;
+        css.setProperty("--gap", planet.gap.toFixed(1) + "px");
+        css.setProperty("--tilt", Math.atan2(right, up).toFixed(3) + "rad");
+        css.setProperty("--flat", (50 - 115 * Math.abs(towards)).toFixed(1) + "%");
+      }
       placeName(planet, 0.55 + 0.45 * depth);
       worlds.push(planet.world);
       names.push(planet.name);
     });
-    for (const s of satellites) {
-      const p = s.planet.world, angle = s.start + (view.time * TAU) / s.seconds, d = p.r * s.distance;
-      Object.assign(s.world, {
-        x: p.x + Math.cos(angle) * d,
-        y: p.y - Math.cos(angle) * d * p.axis + Math.sin(angle) * d * 0.3,
-        r: Math.max(1.6, p.r * s.size * (1 + 0.12 * Math.sin(angle))),
-        z: p.z + (Math.sin(angle) > 0 ? 1 : -1), // in front of its planet, then behind it
-        lit: p.lit, a: p.a, spin: angle,
-      });
-      worlds.push(s.world);
-    }
+    for (const s of satellites) placeSatellite(s, s.planet.world, worlds);
+  }
+
+  /* A small moon travels in the plane of its planet's ring. It passes behind its planet, goes dark in the
+     planet's shadow, and drops its own shadow on the planet when it comes between it and the light. */
+  function placeSatellite(s, p, worlds) {
+    const angle = s.start + (view.time * TAU) / s.seconds, d = s.distance, v = p.seenAs, L = p.light;
+    const at = [0, 1, 2].map((i) => (v[i] * Math.cos(angle) + v[i + 6] * Math.sin(angle)) * d); // in planet radiuses
+    const towards = at[0] * L[0] + at[1] * L[1] + at[2] * L[2], off = Math.hypot(...at.map((n, i) => n - L[i] * towards));
+    const shadow = towards < 0 ? Math.min(1, Math.max(0.06, (off - 0.9) / 0.2)) : 1;
+    Object.assign(s.world, {
+      x: p.x + at[0] * p.r, y: p.y - at[1] * p.r,
+      r: Math.max(1.6, p.r * s.size * (1 + 0.06 * at[2])),
+      most: p.most && p.most * s.size * 1.2,
+      z: p.z + (at[2] > 0 ? 1 : -1), // in front of its planet, then behind it
+      a: p.a, spin: angle, turn: times(v, aroundY(-angle)), light: L, lit: p.lit * shadow, // the same side always faces the planet
+    });
+    p.moon = [...at, s.size];
+    worlds.push(s.world);
   }
 
   /* ---------- folder view ---------- */
-  let open = false, big = null, moons = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1, closing = 0;
+  let open = false, big = null, bigMoons = [], target = {}, // target: the planet the camera flies to
+    moons = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1;
   hold(moonBox, (on) => { moonsPaused = on; wake(); });
+
+  /* Opening a folder flies the camera to its planet. The planet moves to the middle and grows, and the others
+     slide out of view around it: the closest ones fastest, as from the window of a train. */
+  function flyPast(planet, x, y, size, near) {
+    const t = view.open, faster = 1 + t * 2.2 * near;
+    if (planet === target.planet) {
+      Object.assign(target, { x, y, size });
+      return [x, y, size];
+    }
+    const [fromX, fromY] = target.from, toX = fromX + (innerWidth / 2 - fromX) * t, toY = fromY + (innerHeight * 0.52 - fromY) * t;
+    return [toX + (x - fromX) * faster, toY + (y - fromY) * faster, size * faster];
+  }
 
   function openFolder(i) {
     const folder = folders[i];
-    clearTimeout(closing);
     emptyFolder();
     open = true;
     moonsPaused = false;
@@ -254,6 +347,13 @@
 
     big = makePlanet(folder.name, false, folder.planet);
     big.world.spin0 = planets[i].world.spin0;
+    big.world.map = planets[i].world.map; // it already has a map; a finer one follows
+    big.world.clouds = planets[i].world.clouds;
+    big.world.ringLine = planets[i].world.ringLine;
+    big.world.seen = 1;
+    const { x, y, r } = planets[i].world, angle = orbit.ang + (i * TAU) / planets.length;
+    target = { planet: planets[i], x, y, size: r * 2, from: [x, y], side: Math.cos(angle), depth: Math.sin(angle) };
+    bigMoons = satellites.filter((s) => s.planet === planets[i]).map((s) => ({ ...s, world: { ...s.world, most: 0 } }));
     big.button.tabIndex = -1;
     big.button.style.pointerEvents = "none";
     big.button.setAttribute("aria-hidden", "true");
@@ -287,11 +387,12 @@
   }
 
   function emptyFolder() {
-    stage?.forget([big, ...moons].filter(Boolean));
+    stage?.forget([big, ...moons].filter(Boolean), [giant, ...planets.map((p) => p.world), ...satellites.map((s) => s.world)]);
     moonBox.replaceChildren();
     linkRow.replaceChildren();
     moons = [];
     big = null;
+    target = {};
   }
 
   function closeFolder() {
@@ -300,7 +401,6 @@
     document.body.classList.remove("open");
     folderView.setAttribute("aria-hidden", "true");
     back.blur();
-    closing = setTimeout(emptyFolder, 900); // after it has faded out
     wake();
   }
   back.addEventListener("click", closeFolder);
@@ -313,15 +413,21 @@
     const cx = innerWidth / 2, cy = innerHeight * 0.52, n = moons.length;
     const size = Math.min(innerHeight * (big.world.ring ? 0.25 : 0.33), innerWidth * 0.26);
     const rx = Math.min(innerWidth * 0.38, Math.max(size * 1.75, (190 + n * 62) * screenScale())), ry = innerHeight * 0.2;
-    big.world.a = view.open;
-    place(big, cx, cy, size, 1.05, 50);
+    const t = view.open, mix = (a, b) => a + (b - a) * t, here = Math.max(0, t * 1.8 - 0.8); // the moons come last
+    big.world.a = 1;
+    big.world.most = size / 2;
+    place(big, mix(target.x, cx), mix(target.y, cy), mix(target.size, size), 5000);
+    pose(big.world, mix(target.side, 0), mix(target.depth, 0.1), mix(0.9 + 0.2 * target.depth, 1.05));
     worlds.push(big.world);
+    for (const s of bigMoons) placeSatellite(s, big.world, worlds);
     moons.forEach((moon, i) => {
       const angle = moonAngle + (i * TAU) / n, up = Math.sin(angle), depth = (up + 1) / 2;
-      moon.world.a = view.open;
-      place(moon, cx + Math.cos(angle) * rx, cy + up * ry, (moon.isLink ? 46 : 56) * screenScale() * (0.6 + 0.5 * depth), 0.6 + 0.5 * depth,
-        depth > 0.5 ? 60 + Math.round(depth * 10) : Math.round(depth * 40) + 1); // the large planet is at 50
-      placeName(moon, 0.7 + 0.3 * depth, up < 0); // names of the moons at the back go above them
+      moon.world.a = here;
+      const spread = 0.55 + 0.45 * t;
+      place(moon, big.world.x + Math.cos(angle) * rx * spread, big.world.y + up * ry * spread, (moon.isLink ? 46 : 56) * screenScale() * (0.5 + 0.68 * depth),
+        depth > 0.5 ? 5010 + Math.round(depth * 10) : 4900 + Math.round(depth * 40)); // the large planet is at 5000
+      pose(moon.world, Math.cos(angle), up, 0.7 + 0.4 * depth);
+      placeName(moon, (0.7 + 0.3 * depth) * here, up < 0); // names of the moons at the back go above them
       worlds.push(moon.world);
       names.push(moon.name);
     });
@@ -345,21 +451,28 @@
     view.time += view.dt * flow;
     orbit.ang += ((view.dt * TAU) / 200) * flow * speed; // once around the clock in 200 seconds
     moonAngle += ((view.dt * TAU) / 90) * flow * moonSpeed;
-    view.open = choices.motion ? glide(view.open, open ? 1 : 0, 0.13) : +open;
+    // the flight to a folder takes 0.9 seconds: it starts gently and lands gently
+    const step = choices.motion ? view.dt / 0.9 : 1;
+    view.fly = open ? Math.min(1, view.fly + step) : Math.max(0, view.fly - step);
+    view.open = view.fly * view.fly * view.fly * (view.fly * (view.fly * 6 - 15) + 10);
+    if (view.fly !== +open) view.gliding = true;
+    if (big && !open && !view.fly) emptyFolder(); // the camera is back
 
     const worlds = [], names = [];
+    placeGiant();
     if (view.open < 1) placeHome(worlds, names);
     if (big && view.open > 0) placeFolder(worlds, names);
     if (!gl) return !view.gliding;
 
     const w = Math.round(view.W * ratio), h = Math.round(view.H * ratio);
     if (gl.canvas.width !== w || gl.canvas.height !== h) Object.assign(gl.canvas, { width: w, height: h });
-    const painted = stage.paint(worlds, view); // on hidden sheets, so before the screen is cleared
+    const ready = stage.prepare([...worlds, giant], view); // this draws on maps, so before the screen is cleared
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const skyDone = sky.draw(view), shown = stage.show(worlds, names, view);
-    return painted && skyDone && shown && !view.gliding;
+    const skyDone = sky.draw(view, () => stage.show([giant], view));
+    const shown = stage.show(worlds, view) && stage.showNames(names, view);
+    return ready && skyDone && shown && !view.gliding;
   }
 
   /* ---------- when to draw ---------- */

@@ -19,9 +19,16 @@ Spatium has two parts:
 
 It comes as a base plate: the folders are called Folder 1, Folder 2 and so on, with example links. You fill in your own names and websites in one file.
 
-The planets are calculated, not drawn from pictures. They turn, have a night side and cast shadows on their rings. The sky moves by itself, with a slowly turning galaxy and small shooting stars. Nothing follows the mouse.
+The planets are calculated, not drawn from pictures:
 
-Everything runs at your screen's own frame rate, and stops as soon as you click away or change tabs. The settings wheel in the corner turns motion off completely.
+- **Depth.** You look down on planets close by and see far ones from the side, so their rings open and close as they travel. The closest are about three and a half times as large as the farthest.
+- **Light and shadow.** Planets turn and have a night side. Rings and moons cast shadows, and clouds move above the ground.
+- **A flight to every folder.** Click a planet and you fly to it, while the others slide past.
+- **A living sky.** A galaxy turns slowly behind it all, with small shooting stars now and then. Nothing follows the mouse.
+- **Quiet when you want it.** Everything stops as soon as you click away or change tabs. The settings wheel in the corner has switches for motion and shooting stars.
+- **Fits your window.** The path adapts to tall, wide and split windows.
+
+It is made to run at your screen's own frame rate.
 
 | Pointing at a planet | An open folder |
 | --- | --- |
@@ -102,7 +109,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 | Checked | How |
 | --- | --- |
 | Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Linux |
-| Every planet and ring can be clicked, and folders open and close | Automatic, same version |
+| Every planet and its ring can be clicked, and folders open and close | Automatic, same version |
 | Everything stops when you click away, change tabs or turn motion off, and starts again | Automatic, same version |
 | No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |
 | The Discord and YouTube fixes | On the real sites, in a Chromium browser. YouTube's narrow menu was forced, because it doesn't show up for everyone |

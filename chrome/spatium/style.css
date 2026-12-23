@@ -178,7 +178,7 @@ input:focus {
 .planet.ringed::before {
   content: "";
   position: absolute;
-  inset: 11% -65%;
+  inset: var(--flat, 11%) -65%;
   border-radius: 50%;
   rotate: var(--tilt, 0deg);
 }
@@ -209,7 +209,7 @@ body.nogl {
   display: none;
 }
 .planet.ringed .label {
-  top: calc(100% + 24px);
+  top: calc(100% + var(--gap, 24px));
 }
 #orbit {
   position: fixed;

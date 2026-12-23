@@ -31,18 +31,28 @@ def check_page(zen):
       out.still = before === view();
       out.webgl = !document.body.classList.contains('nogl');
       out.unclickable = planets.filter((p) => { const r = p.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.planet') !== p; }).length;
+      out.rings = planets.filter((p) => { // a point on the ring, beside the planet
+        if (!p.classList.contains('ringed')) return false;
+        const r = p.getBoundingClientRect(), t = parseFloat(p.style.getPropertyValue('--tilt')) || 0, d = r.width * 0.95;
+        return [-1, 1].every((side) => document.elementFromPoint(r.x + r.width / 2 + side * d * Math.cos(t), r.y + r.height / 2 + side * d * Math.sin(t))?.closest('.planet') !== p);
+      }).length;
       out.folders = {};
       for (const p of planets) {
         p.click(); await sleep(120);
         out.folders[p.getAttribute('aria-label')] = document.querySelectorAll('#moons .planet').length - 1;
         dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(60);
       }
-      await sleep(1200);
-      out.closed = !document.body.classList.contains('open') && !document.querySelector('#moons .planet');
+      out.closed = false;
+      for (let i = 0; i < 60 && !out.closed; i++) { // the camera flies back first, which takes longer on a slow computer
+        await sleep(100);
+        out.closed = !document.body.classList.contains('open') && !document.querySelector('#moons .planet');
+      }
       return JSON.stringify(out);"""))
     print("  ", r)
     problems = [k for k in ("still", "closed", "webgl") if not r[k]]
     problems += [f"{n} has no moons" for n, c in r["folders"].items() if c < 1]
+    if r["rings"]:
+        problems.append(f"{r['rings']} rings can't be clicked")
     return problems + ([f"{r['unclickable']} planets can't be clicked"] if r["unclickable"] else [])
 
 

@@ -10,7 +10,7 @@
  * Where every star is born is decided once, when the page opens. After that the graphics card works
  * out where each one is from the time alone, so 10,000 stars cost almost nothing.
  *
- * The view never moves and nothing reacts to the mouse.
+ * Nothing reacts to the mouse. When a folder opens, the camera flies a little way into the stars.
  */
 SPATIUM.universe = function () {
   const { gl, orbit, core, program, newBuffer, useBuffer } = SPATIUM;
@@ -165,7 +165,7 @@ SPATIUM.universe = function () {
     const z = Math.sin(a) * r, x = Math.cos(a) * r;
     const y = height * Math.cos(galaxy.tilt) - z * Math.sin(galaxy.tilt);
     const depth = galaxy.z + height * Math.sin(galaxy.tilt) + z * Math.cos(galaxy.tilt);
-    const near = view.focal / Math.max(depth, 60);
+    const near = (view.focal * view.zoom) / Math.max(depth, 60);
     return [
       core.x + (x * Math.cos(galaxy.roll) - y * Math.sin(galaxy.roll)) * near + (core.x - view.W / 2) * (galaxy.z / depth - 1),
       core.y + (x * Math.sin(galaxy.roll) + y * Math.cos(galaxy.roll)) * near + (core.y - view.H / 2) * (galaxy.z / depth - 1),
@@ -182,7 +182,7 @@ SPATIUM.universe = function () {
     gl.uniform1f(p.u.uRatio, view.ratio);
     gl.uniform1f(p.u.uTime, view.time);
     gl.uniform1f(p.u.uScale, view.scale);
-    gl.uniform1f(p.u.uFocal, view.focal);
+    gl.uniform1f(p.u.uFocal, view.focal * view.zoom);
     gl.uniform1f(p.u.uOpen, view.open);
     gl.uniform4f(p.u.uQuiet, ...view.quiet);
     more?.(p.u);
@@ -205,19 +205,23 @@ SPATIUM.universe = function () {
       shooting = [];
     },
     /* view: W, H and ratio of the window, time, open (0 home, 1 folder), dt and moving.
+       between draws what is behind the planets' path but in front of the stars.
        Returns true when nothing is left to finish. */
-    draw(view) {
+    draw(view, between) {
       view.focal = Math.max(view.W, view.H) * 0.9;
       view.scale = Math.max(1, Math.min(view.H, view.W * 0.5625) / 950); // bigger stars on big screens
       core.x = view.W * 0.155; // the middle of the galaxy stays in the same part of the window whatever its shape is
       core.y = view.H * 0.115;
       events(view.dt, view.moving);
 
+      view.zoom = 1 + 0.12 * view.open; // near stars rush past, the far galaxy hardly moves
       let done = points(armProgram, buffers.arms, arms.length / 8, view, (u) => {
-        gl.uniform3f(u.uGalaxy, ((core.x - view.W / 2) / view.focal) * galaxy.z, ((core.y - view.H / 2) / view.focal) * galaxy.z, galaxy.z);
+        gl.uniform3f(u.uGalaxy, ((core.x - view.W / 2) / view.focal / view.zoom) * galaxy.z, ((core.y - view.H / 2) / view.focal / view.zoom) * galaxy.z, galaxy.z);
         gl.uniform4f(u.uTurn, Math.cos(galaxy.tilt), Math.sin(galaxy.tilt), Math.cos(galaxy.roll), Math.sin(galaxy.roll));
       });
+      view.zoom = 1 + 0.6 * view.open;
       done = points(looseProgram, buffers.loose, loose.length / 8, view) && done;
+      done = between() && done;
       if (orbit.on)
         done = points(trailProgram, buffers.trail, trail.length / 8, view, (u) => {
           gl.uniform4f(u.uPath, orbit.cx, orbit.cy, orbit.rx, orbit.ry);
@@ -231,6 +235,7 @@ SPATIUM.universe = function () {
         gl.uniform2f(p.u.uWindow, view.W, view.H);
         const dim = 1 - 0.6 * view.open;
         for (const f of flashes) {
+          view.zoom = 1 + 0.12 * view.open;
           const a = Math.sin(((clock - f.from) / f.life) * Math.PI), long = f.size * a * view.scale, [x, y] = onScreen(f.star, view);
           line(p, view, [x - long, y], [x + long, y], 0.8, a * dim, true);
           line(p, view, [x, y - long], [x, y + long], 0.8, a * dim, true);

@@ -1,13 +1,13 @@
 /**
- * shared.js: what the other files have in common: the canvas, the light, the path and the saved settings.
+ * shared.js: what the other files have in common: the canvas, the path and the saved settings.
  *
  * Everything on the start page is drawn by the graphics card on one canvas:
  * universe.js draws the sky, planets.js the planets and their names, and start.js decides when.
  */
 window.SPATIUM = window.SPATIUM || {};
 
-/* Where the middle of the galaxy is on screen. You can't see it, but every planet is lit from there.
-   universe.js writes it, planets.js uses it. */
+/* Where the middle of the galaxy is on screen. universe.js writes it. The light of the scene comes from
+   that side of the window; see lightAt() in start.js. */
 SPATIUM.core = { x: 0, y: 0 };
 
 /* The path the folders follow around the clock, seen in perspective.
@@ -42,12 +42,14 @@ SPATIUM.saveChoices = () => {
 };
 
 /* The canvas. gl is null without a usable graphics card, and style.css then shows plain grey planets. */
-SPATIUM.gl = document.getElementById("space").getContext("webgl", {
+const canvasOptions = {
   alpha: false,
   antialias: false, // every shape softens its own edges, which is cheaper and looks better
   depth: false,
   powerPreference: "low-power",
-});
+};
+const space = document.getElementById("space");
+SPATIUM.gl = space.getContext("webgl2", canvasOptions) || space.getContext("webgl", canvasOptions);
 
 /**
  * Compiles a program for the graphics card in the background.

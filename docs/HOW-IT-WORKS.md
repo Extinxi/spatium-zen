@@ -8,10 +8,10 @@
 | `chrome/userContent.css` | Pages inside the browser: built-in pages and a few websites |
 | `chrome/spatium/config.js` | Your folders, links and texts |
 | `chrome/spatium/index.html`, `style.css` | The start page and the look of everything that isn't drawn |
-| `chrome/spatium/shared.js` | The canvas, the light, the path the planets follow, and the saved settings |
+| `chrome/spatium/shared.js` | The canvas, the path the planets follow, and the saved settings |
 | `chrome/spatium/universe.js` | The sky |
-| `chrome/spatium/planets.js` | Draws the planets and their names |
-| `chrome/spatium/start.js` | Clicks, folders, layout, movement and the settings wheel |
+| `chrome/spatium/planets.js` | Makes a map of each planet's ground, and draws the planets and their names |
+| `chrome/spatium/start.js` | Clicks, folders, layout, the camera and the light, movement and the settings wheel |
 | `chrome/spatium/clock.js` | Clock and date |
 | `install.py` | Copies the files into your profile, and takes them out again |
 | `tests/` | Checks that run in a real Zen |
@@ -40,31 +40,46 @@ A star smaller than two pixels is drawn at two pixels and dimmed instead. Otherw
 
 ### One world
 
-`shared.js` holds two things that everything uses:
+Two things hold the scene together. The path is in `shared.js`, the light in `lightAt()` in `start.js`:
 
-- **The light.** Every planet is lit from the middle of the galaxy, in the upper left. You can't see the light itself.
+- **The light.** It hangs in the scene, to the upper left and a little in front of the clock. Planets at the back are almost fully lit. At the front you see part of their night side.
 - **The path.** `onOrbit(angle)` gives a place on the path in perspective. The planets use it, and so do 520 grains of dust that travel with them.
+
+### The camera
+
+You look down on the scene from a little above. `lookAt()` in `start.js` works out how each planet is seen from there:
+
+- Close by you look down on a planet, so its ring is wide open. Far away you see it from the side, and the ring is a thin line.
+- On the left you see a different side of a planet than on the right.
+- A planet at the front is about three and a half times as large as the same planet at the back.
+- The camera sways very slightly by itself. It never follows the mouse.
+- When you open a folder, the camera flies to that planet. The others slide past, the closest ones fastest.
+
+One giant planet in the lower corner is not a folder. It is there to give the others their size.
 
 ### How a planet is made
 
-`planets.js` contains a program that runs once for every pixel of a planet:
+`planets.js` does this in two steps.
+
+**The map, once per planet.** A small program works out the ground of the whole planet. Layers of smooth random noise make clouds, coasts, cracks and craters. It also asks for the height at two points close by, and the difference says how the ground slopes. The result is kept as a map with six square sides, like an unfolded box.
+
+**The planet, every frame.** For each pixel:
 
 1. Which point of a sphere is at this pixel? If none is, go on to the ring.
-2. Turn that point by the planet's lean and rotation. This gives a fixed place on its surface.
-3. Ask what the ground is like there. Layers of smooth random noise make clouds, coasts, cracks and craters.
-4. Ask for the height at two points close by. The difference says how the ground slopes, so craters catch the light.
-5. Work out how much light reaches it, including the shadow of the ring.
-6. Add the glow of the air at the edge, then the ring, with the planet's shadow on it.
+2. Turn that point by the planet's lean, its rotation and the place of the camera. This gives a fixed place on its surface.
+3. Look that place up on the map. On a living world, the clouds are a second map that turns a little faster and casts a shadow on the ground.
+4. Work out how much light reaches it, including the shadows of the ring and of a moon.
+5. Add the glow of the air at the edge, then the ring, with the planet's shadow on it.
 
 If the planet is selected, a white line is drawn where the distance to the outside of the planet and ring is just above zero. That is why the outline has no gap.
 
 ### Why it is smooth
 
-The steps above are a lot of work, but a planet turns so slowly that the result hardly changes from frame to frame. So each planet is painted on a hidden sheet, and painted again only when it has turned a third of a pixel. Every frame just puts the finished sheets in their new places.
+Making the ground is the heavy part, and it happens only once. Looking it up is cheap, so every planet can turn in every frame.
 
-- The sheets are twice as large as they are shown, and four points are averaged for each pixel. The planets stay equally sharp wherever they are.
-- No more than a set number of pixels is painted in one frame, so no frame takes much longer than the others.
-- Names are sheets too. Browsers move normal text in whole pixels, which makes slow text bounce.
+- No more than a set number of map pixels is made in one frame, so opening the page doesn't stutter.
+- Each map has smaller copies of itself. The graphics card picks the right one, so planets far away don't flicker.
+- Names are pictures on the same canvas. Browsers move normal text in whole pixels, which makes slow text bounce.
 - The invisible buttons follow only when they are a pixel behind, so the browser doesn't have to work out the page again every frame.
 - Every movement is measured in time and not in frames. It has the same speed at 60 and at 240 frames a second.
 
