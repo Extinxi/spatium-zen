@@ -1,17 +1,20 @@
 /**
  * start.js: turns the folders in config.js into planets and handles everything you can click.
  *
- * Each planet is two things in the same spot: a normal HTML button (name, click, keyboard, screen
- * readers) and a world that planets.js draws. place() moves both together.
+ * Each planet is two things in the same spot: a normal HTML button (click, keyboard, screen readers)
+ * and a world that planets.js draws. place() moves both together.
  *
  *   home view     the folders circle the clock
  *   folder view   one large planet, with its groups and links as moons
+ *
+ * The last part decides when things move: never while you are somewhere else, and not at all
+ * when motion is turned off with the settings wheel.
  */
 (function () {
   const TAU = Math.PI * 2;
-  const { settings, folders, orbit, reducedMotion } = SPATIUM;
+  const { settings, folders, orbit, choices } = SPATIUM;
   const $ = (id) => document.getElementById(id);
-  const home = $("orbit"), ui = $("ui"), view = $("folder"), moonBox = $("moons"), linkRow = $("links"), back = $("back");
+  const home = $("orbit"), ui = $("ui"), folderView = $("folder"), moonBox = $("moons"), linkRow = $("links"), back = $("back");
   const screenScale = () => Math.max(1, innerHeight / 1000); // larger planets on very tall screens
 
   /* ---------- texts and search from config.js ---------- */
@@ -53,6 +56,8 @@
     button.append(ball, label);
     return {
       button, label,
+      name: { element: label, x: 0, y: 0, a: 0, shown: 1 },
+      at: { x: -9999, y: 0, s: 0, z: 0 }, // where the button is now
       size: look.size || 84,
       world: {
         type, axis, ring: !!look.ring,
@@ -64,26 +69,56 @@
     };
   }
 
-  /* Puts the button and its world at x,y with size s. light = brightness, z = what is in front. */
+  /* Puts the world at x,y with size s. light = brightness, z = what is in front.
+     The button on top of it can't be seen, so it only follows when it is a whole pixel behind.
+     That keeps the browser from working out the page again in every frame. */
   function place(planet, x, y, s, light, z) {
-    const { button, world } = planet;
-    button.style.width = button.style.height = s.toFixed(1) + "px";
-    button.style.transform = `translate(${(x - s / 2).toFixed(1)}px,${(y - s / 2).toFixed(1)}px)`;
-    button.style.zIndex = z;
-    Object.assign(world, { x, y, r: s / 2, lit: light, z, spin: world.spin0 + time * world.rate });
+    const { button, world, at } = planet;
+    if (Math.abs(at.x - x) + Math.abs(at.y - y) + Math.abs(at.s - s) > 1 || at.z !== z || view.settling) {
+      Object.assign(at, { x, y, s, z });
+      button.style.width = button.style.height = s.toFixed(1) + "px";
+      button.style.transform = `translate(${(x - s / 2).toFixed(1)}px,${(y - s / 2).toFixed(1)}px)`;
+      button.style.zIndex = z;
+    }
+    Object.assign(world, { x, y, r: s / 2, lit: light, z, spin: world.spin0 + view.time * world.rate });
     const selected = button.matches(":hover,:focus-visible,.on") ? 1 : 0;
-    world.hot = reducedMotion ? selected : world.hot + (selected - world.hot) * 0.2; // the outline fades in
+    world.hot = glide(world.hot, selected, 0.06); // the outline fades in
+  }
+
+  /* Puts the name under its planet, or above it. */
+  function placeName(planet, strength, above = false) {
+    const { world, label, name } = planet;
+    if (name.above === undefined) name.above = above;
+    // a name that changes sides fades out first and comes back on the other side
+    name.shown = glide(name.shown, name.above === above ? 1 : 0, 0.08);
+    if (name.above !== above && name.shown < 0.02) name.above = above;
+    const gap = world.ring ? 24 : 14, half = label.offsetHeight / 2, wide = label.offsetWidth / 2 + 4;
+    name.x = Math.max(wide, Math.min(innerWidth - wide, world.x)); // names stay inside the window
+    name.y = world.y + (name.above ? -1 : 1) * (world.r + gap + half);
+    name.a = strength * name.shown * world.a * (world.seen || 0);
+    if (!stage) label.style.opacity = strength;
+  }
+
+  /* Moves a value smoothly towards its goal, at the same pace at 30 and at 240 frames a second. */
+  function glide(value, goal, seconds) {
+    const next = goal + (value - goal) * Math.exp(-view.dt / seconds);
+    if (Math.abs(next - goal) < 0.004) return goal;
+    view.gliding = true;
+    return next;
   }
 
   /* ---------- home view ---------- */
-  const stage = SPATIUM.planetStage();
-  if (!stage) document.body.classList.add("nogl");
-  let time = 0, paused = false, last = performance.now();
-  const born = last;
+  /* what every part needs to know about this frame */
+  const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, open: 0, moving: true, gliding: false, settling: true };
+  let paused = false, speed = 1, age = 0; // speed: 1 = the planets travel, 0 = they wait
+  let sky = null, stage = null;
+  if (SPATIUM.gl) {
+    sky = SPATIUM.universe();
+    stage = SPATIUM.planetStage();
+  } else document.body.classList.add("nogl");
 
   const planets = folders.map((folder, i) => {
     const planet = makePlanet(folder.name, false, folder.planet);
-    planet.button.style.animationDelay = 0.9 + i * 0.08 + "s";
     planet.button.addEventListener("click", () => openFolder(i));
     home.append(planet.button);
     return planet;
@@ -101,7 +136,7 @@
     box.addEventListener("mouseover", (e) => { if (e.target.closest(".planet")) set(true); });
     box.addEventListener("mouseout", (e) => { if (e.target.closest(".planet")) set(false); });
   };
-  hold(home, (on) => (paused = on));
+  hold(home, (on) => { paused = on; wake(); });
   home.addEventListener("focusin", () => (paused = true));
   home.addEventListener("focusout", () => (paused = false));
 
@@ -113,7 +148,7 @@
    * or wider path, and then with smaller planets. The first path without a collision wins; in a very
    * narrow window the one with the fewest wins. This only runs when the window changes size.
    */
-  let fit = { key: "", scale: 1 }, halfNames = [];
+  let fit = { key: "", scale: 1 };
   function layout() {
     const W = innerWidth, H = innerHeight, key = [W, H, ui.offsetTop, ui.offsetHeight].join();
     if (key === fit.key) return fit.scale;
@@ -123,8 +158,11 @@
       const el = $(id), w = id === "searchbox" ? el.offsetWidth : Math.min(el.scrollWidth, el.offsetWidth), y = ui.offsetTop + el.offsetTop;
       return [W / 2 - w / 2 - 8, y - 4, W / 2 + w / 2 + 8, y + el.offsetHeight + 6];
     });
+    const gear = $("wheel");
+    blocks.push([gear.offsetLeft - 4, gear.offsetTop - 4, W, H]);
     const labels = planets.map((p) => [p.label.offsetWidth / 2, p.label.offsetHeight, p.world.ring]);
-    halfNames = labels.map((l) => l[0]);
+    const [x1, y1, x2, y2] = blocks[1]; // the date: the sky keeps dark behind it
+    view.quiet = [W / 2, (y1 + y2) / 2, (x2 - x1) / 2 + 14, (y2 - y1) / 2 + 8];
 
     // the best-looking path: k = planet scale, rx = half the width, then the top and bottom of the path
     const k0 = Math.min(screenScale(), W / 1000, Math.sqrt(W * H) / 1250);
@@ -171,20 +209,23 @@
     return fit.scale;
   }
 
-  function drawHome(now) {
-    const k = layout();
+  /* Where everything in the home view is now. Fills the lists of what to draw. */
+  function placeHome(worlds, names) {
+    const k = layout(), here = 1 - view.open;
     planets.forEach((planet, i) => {
       const angle = orbit.ang + (i * TAU) / planets.length;
       const depth = (Math.sin(angle) + 1) / 2; // 0 at the back, 1 at the front
       const [x, y, near] = SPATIUM.onOrbit(angle);
-      planet.world.a = reducedMotion ? 1 : Math.min(1, Math.max(0, (now - born) / 1000 - 0.9 - i * 0.08)); // they appear one by one
+      const arrived = choices.motion ? Math.min(1, Math.max(0, age * 1.6 - 0.5 - i * 0.1)) : 1; // they appear one by one
+      if (arrived < 1) view.gliding = true;
+      planet.world.a = here * arrived;
       place(planet, x, y, planet.size * k * 0.72 * near, 0.6 + 0.5 * depth, 2 + Math.round(depth * 100) * 2);
-      const w = halfNames[i] + 4;
-      planet.label.style.opacity = (0.55 + 0.45 * depth).toFixed(2);
-      planet.label.style.marginLeft = (Math.max(0, w - x) - Math.max(0, x + w - innerWidth)).toFixed(1) + "px"; // names stay inside the window
+      placeName(planet, 0.55 + 0.45 * depth);
+      worlds.push(planet.world);
+      names.push(planet.name);
     });
     for (const s of satellites) {
-      const p = s.planet.world, angle = s.start + (time * TAU) / s.seconds, d = p.r * s.distance;
+      const p = s.planet.world, angle = s.start + (view.time * TAU) / s.seconds, d = p.r * s.distance;
       Object.assign(s.world, {
         x: p.x + Math.cos(angle) * d,
         y: p.y - Math.cos(angle) * d * p.axis + Math.sin(angle) * d * 0.3,
@@ -192,18 +233,13 @@
         z: p.z + (Math.sin(angle) > 0 ? 1 : -1), // in front of its planet, then behind it
         lit: p.lit, a: p.a, spin: angle,
       });
+      worlds.push(s.world);
     }
-    return drawWorlds(home, [...planets, ...satellites]);
-  }
-
-  /* far worlds first, so near ones cover them; false means some are still compiling */
-  function drawWorlds(box, list) {
-    return stage?.draw(box, list.map((o) => o.world).sort((a, b) => a.z - b.z), time);
   }
 
   /* ---------- folder view ---------- */
-  let open = false, big = null, moons = [], moonAngle = 0, moonsPaused = false, closing = 0;
-  hold(moonBox, (on) => (moonsPaused = on));
+  let open = false, big = null, moons = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1, closing = 0;
+  hold(moonBox, (on) => { moonsPaused = on; wake(); });
 
   function openFolder(i) {
     const folder = folders[i];
@@ -213,7 +249,7 @@
     moonsPaused = false;
     moonAngle = 0.5;
     document.body.classList.add("open");
-    view.setAttribute("aria-hidden", "false");
+    folderView.setAttribute("aria-hidden", "false");
     $("foldername").textContent = folder.name.toUpperCase();
 
     big = makePlanet(folder.name, false, folder.planet);
@@ -228,17 +264,18 @@
     moons = items.map((item, n) => {
       const moon = makePlanet(item.name, true);
       moon.isLink = !!item.url;
-      moon.button.style.animation = `pop .7s ${n * 0.06}s ease both`;
       moon.button.addEventListener("click", () => {
         const only = item.url || (item.links.length === 1 && item.links[0].url);
         if (only) { location.href = only; return; }
         moons.forEach((m) => m.button.classList.toggle("on", m === moon));
+        wake();
         showLinks(item.links);
       });
       moonBox.append(moon.button);
       return moon;
     });
     setTimeout(() => { if (open) back.focus({ preventScroll: true }); }, 50);
+    wake();
   }
 
   function showLinks(links) {
@@ -250,6 +287,7 @@
   }
 
   function emptyFolder() {
+    stage?.forget([big, ...moons].filter(Boolean));
     moonBox.replaceChildren();
     linkRow.replaceChildren();
     moons = [];
@@ -259,57 +297,147 @@
   function closeFolder() {
     if (!open) return;
     open = paused = false;
-    planets.forEach((p) => (p.world.seen = 0)); // fade in again
     document.body.classList.remove("open");
-    view.setAttribute("aria-hidden", "true");
+    folderView.setAttribute("aria-hidden", "true");
     back.blur();
-    closing = setTimeout(emptyFolder, 600); // after the fade out in style.css
+    closing = setTimeout(emptyFolder, 900); // after it has faded out
+    wake();
   }
   back.addEventListener("click", closeFolder);
-  view.querySelector(".shade").addEventListener("click", closeFolder);
+  folderView.querySelector(".shade").addEventListener("click", closeFolder);
   moonBox.addEventListener("click", (e) => { if (e.target === moonBox) closeFolder(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeFolder(); });
 
-  function drawFolder() {
+  /* Where everything in the open folder is now. */
+  function placeFolder(worlds, names) {
     const cx = innerWidth / 2, cy = innerHeight * 0.52, n = moons.length;
     const size = Math.min(innerHeight * (big.world.ring ? 0.25 : 0.33), innerWidth * 0.26);
     const rx = Math.min(innerWidth * 0.38, Math.max(size * 1.75, (190 + n * 62) * screenScale())), ry = innerHeight * 0.2;
+    big.world.a = view.open;
     place(big, cx, cy, size, 1.05, 50);
+    worlds.push(big.world);
     moons.forEach((moon, i) => {
       const angle = moonAngle + (i * TAU) / n, up = Math.sin(angle), depth = (up + 1) / 2;
+      moon.world.a = view.open;
       place(moon, cx + Math.cos(angle) * rx, cy + up * ry, (moon.isLink ? 46 : 56) * screenScale() * (0.6 + 0.5 * depth), 0.6 + 0.5 * depth,
         depth > 0.5 ? 60 + Math.round(depth * 10) : Math.round(depth * 40) + 1); // the large planet is at 50
-      moon.button.classList.toggle("up", up < 0); // names of the moons at the back go above them
+      placeName(moon, 0.7 + 0.3 * depth, up < 0); // names of the moons at the back go above them
+      worlds.push(moon.world);
+      names.push(moon.name);
     });
-    return drawWorlds(moonBox, [big, ...moons]);
   }
 
-  /* ---------- the loop ---------- */
-  function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (!reducedMotion) {
-      time += dt;
-      if (!paused) orbit.ang += (dt * TAU) / 200; // once around the clock in 200 seconds
-      if (!moonsPaused) moonAngle += (dt * TAU) / 90;
+  /* ---------- one frame ---------- */
+  function draw(moving) {
+    const { gl } = SPATIUM;
+    view.moving = moving;
+    view.gliding = false;
+    const ratio = Math.min(devicePixelRatio || 1, 2), key = [innerWidth, innerHeight, ratio].join();
+    view.settling = !moving || key !== view.key; // the buttons must be exactly right when nothing moves
+    Object.assign(view, { W: innerWidth, H: innerHeight, ratio, key });
+    age += view.dt;
+
+    if (!moving && choices.motion) view.flow = 0; // you left: stop at once
+    // turning motion off, or pointing at a planet, lets things glide to a stop
+    const flow = (view.flow = glide(view.flow ?? (moving ? 1 : 0), moving ? 1 : 0, 0.18));
+    speed = glide(speed, paused ? 0 : 1, 0.18);
+    moonSpeed = glide(moonSpeed, moonsPaused ? 0 : 1, 0.18);
+    view.time += view.dt * flow;
+    orbit.ang += ((view.dt * TAU) / 200) * flow * speed; // once around the clock in 200 seconds
+    moonAngle += ((view.dt * TAU) / 90) * flow * moonSpeed;
+    view.open = choices.motion ? glide(view.open, open ? 1 : 0, 0.13) : +open;
+
+    const worlds = [], names = [];
+    if (view.open < 1) placeHome(worlds, names);
+    if (big && view.open > 0) placeFolder(worlds, names);
+    if (!gl) return !view.gliding;
+
+    const w = Math.round(view.W * ratio), h = Math.round(view.H * ratio);
+    if (gl.canvas.width !== w || gl.canvas.height !== h) Object.assign(gl.canvas, { width: w, height: h });
+    const painted = stage.paint(worlds, view); // on hidden sheets, so before the screen is cleared
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const skyDone = sky.draw(view), shown = stage.show(worlds, names, view);
+    return painted && skyDone && shown && !view.gliding;
+  }
+
+  /* ---------- when to draw ---------- */
+  /* Things move only while you are here: the tab is open and you haven't clicked away from the page.
+     While nothing moves, nothing is drawn, apart from what must finish or what you just pointed at. */
+  let left = false, asked = 0, last = 0;
+  const windowInFront = () => !document.documentElement.matches(":-moz-window-inactive");
+  const moves = () => choices.motion && !left && !document.hidden && (document.hasFocus() || windowInFront());
+
+  function loop(now) {
+    asked = 0;
+    const moving = moves();
+    view.dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    SPATIUM.frames = (SPATIUM.frames || 0) + 1; // read by the tests
+    let done;
+    try {
+      done = draw(moving);
+    } catch (problem) { // a graphics card that can't run the programs
+      console.warn("Spatium shows plain planets:", problem);
+      plain();
+      done = true;
     }
-    return open ? drawFolder() : drawHome(now);
+    last = moving || !done ? now : 0;
+    if (moving || !done) wake();
+  }
+  function wake() {
+    asked = asked || requestAnimationFrame(loop);
   }
 
-  if (reducedMotion) {
-    // nothing moves, so only draw when something changed (or while planets are still compiling)
-    let waiting = 0;
-    const ask = () => { waiting = waiting || requestAnimationFrame(still); };
-    const still = () => { waiting = 0; if (frame(performance.now()) === false) ask(); };
-    ask();
-    for (const type of ["resize", "mouseover", "mouseout", "focusin", "focusout", "click", "keydown"]) addEventListener(type, ask);
-  } else {
-    let drawn = 0;
-    (function loop(now) {
-      requestAnimationFrame(loop);
-      if (now - drawn < 30) return; // about 30 frames a second is enough and saves power
-      drawn = now;
-      frame(now);
-    })(performance.now());
+  function leave() {
+    left = true;
+    sky?.calm(); // no half shooting star in the picture that stays
+    view.flow = 0; // stop at once
+    wake();
   }
+  function comeBack() {
+    if (document.hidden) return;
+    left = false;
+    wake();
+  }
+  addEventListener("blur", leave);
+  addEventListener("focus", comeBack);
+  addEventListener("pointerdown", comeBack);
+  document.addEventListener("visibilitychange", () => (document.hidden ? leave() : comeBack()));
+  for (const type of ["resize", "mouseover", "mouseout", "focusin", "focusout", "keydown"]) addEventListener(type, wake);
+
+  /* Without a graphics card: plain grey planets and a still picture of the galaxy, both from style.css. */
+  function plain() {
+    SPATIUM.gl = sky = stage = null;
+    document.body.classList.add("nogl");
+    wake();
+  }
+  /* The card can be reset, for example after sleep. Everything on it is gone then, so start again. */
+  $("space").addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (stage) plain(); });
+  $("space").addEventListener("webglcontextrestored", () => location.reload());
+
+  /* ---------- the settings wheel ---------- */
+  const wheel = $("wheel"), panel = $("settings");
+  const showPanel = (on) => {
+    panel.hidden = !on;
+    wheel.setAttribute("aria-expanded", on);
+  };
+  wheel.addEventListener("click", () => showPanel(panel.hidden));
+  addEventListener("pointerdown", (e) => { if (!e.target.closest("#settings, #wheel")) showPanel(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { showPanel(false); wheel.focus(); e.stopImmediatePropagation(); } }, true);
+  for (const box of panel.querySelectorAll("input")) {
+    box.checked = choices[box.name];
+    box.addEventListener("change", () => {
+      choices[box.name] = box.checked;
+      SPATIUM.saveChoices();
+      applyChoices();
+      wake();
+    });
+  }
+  function applyChoices() {
+    document.documentElement.classList.toggle("still", !choices.motion); // turns off the fades in style.css
+    panel.querySelector("[name=shooting]").disabled = !choices.motion;
+  }
+  applyChoices();
+  wake();
 })();

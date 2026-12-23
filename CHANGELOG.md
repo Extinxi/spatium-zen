@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (23 December 2026)
+
+- Runs at your screen's full frame rate instead of 30 frames a second. The sky and the planets are now drawn on one canvas by the graphics card
+- Names glide with their planets and no longer bounce
+- Everything stops when you click away or open another tab
+- Settings wheel with switches for motion and shooting stars. The page also looks right when nothing moves
+- Crisper, brighter stars. The glowing galaxy core and the comet are gone
+- The folders are now a neutral base plate: Folder 1 to Folder 9 with example links. Texts are in plain English, and the Latin date is off until you turn it on
+- Your own `config.js` from 1.0.0 keeps working
+
 ## 1.0.0 (23 December 2026)
 
 First public version, tested with Zen 1.27.1b.

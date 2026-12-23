@@ -15,13 +15,17 @@
 Spatium has two parts:
 
 - **A theme.** The whole browser is black with white text and thin white lines: sidebar, tabs, menus, split view, settings and error pages.
-- **A start page.** Your bookmark folders are planets that circle the clock. Click one and its links become moons.
+- **A start page.** Every folder is a planet that circles the clock. Click one and its links become moons.
 
-The planets are calculated, not drawn from pictures. They turn, have a night side, and are lit by the galaxy core you see in the corner. The background moves by itself, with a slowly turning galaxy, shooting stars and now and then a comet. Nothing follows the mouse.
+It comes as a base plate: the folders are called Folder 1, Folder 2 and so on, with example links. You fill in your own names and websites in one file.
+
+The planets are calculated, not drawn from pictures. They turn, have a night side and cast shadows on their rings. The sky moves by itself, with a slowly turning galaxy and small shooting stars. Nothing follows the mouse.
+
+Everything runs at your screen's own frame rate, and stops as soon as you click away or change tabs. The settings wheel in the corner turns motion off completely.
 
 | Pointing at a planet | An open folder |
 | --- | --- |
-| ![A planet and its ring with a white outline](docs/assets/outline.jpg) | ![A large planet with two moons](docs/assets/folder.jpg) |
+| ![A planet and its ring with a white outline](docs/assets/outline.jpg) | ![A large planet with two moons and a row of links](docs/assets/folder.jpg) |
 
 | Zen's settings | A tall window |
 | --- | --- |
@@ -54,20 +58,27 @@ Zen's dark mode should be on.
 
 ## Make it yours
 
-Edit `chrome/spatium/config.js` in your profile. It is the only file you need to touch.
+Edit `chrome/spatium/config.js` in your profile with any text editor. It is the only file you need to touch.
+
+1. Change `name: "Folder 1"` to what you want, for example `name: "Music"`.
+2. Replace the example links with your own websites. Copy a line to add one, delete a line to remove one.
+3. Do the same for the other folders. You can have more or fewer than nine.
+4. Save, and reload the page.
 
 ```js
 {
-  name: "Games",
+  name: "Music",
   planet: { kind: "storm", size: 116, ring: true, tilt: 0.42 },
   links: [
-    { name: "itch.io", url: "https://itch.io/" },
-    { name: "Lichess", url: "https://lichess.org/" },
+    { name: "My first link", url: "https://example.com/" },
+    { name: "My second link", url: "https://example.org/" },
   ],
 },
 ```
 
-There are nine kinds of planets. The file explains every setting, including the search engine, the texts and the Latin date. Reload the page to see a change.
+There are nine kinds of planets. The file explains every setting, including the search engine, the texts and a date in Latin.
+
+Your folders and links stay on your computer. The page sends nothing anywhere, apart from what you type in the search bar.
 
 ## Update or remove
 
@@ -91,6 +102,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 | --- | --- |
 | Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Linux |
 | Every planet and ring can be clicked, and folders open and close | Automatic, same version |
+| Everything stops when you click away, change tabs or turn motion off, and starts again | Automatic, same version |
 | No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |
 | The Discord fix | On the real site, in a Chromium browser |
 | The Gmail block | Only on a stand-in page |
@@ -98,7 +110,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 You can run the checks yourself: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Known limits: in windows narrower than about 500 pixels some names can touch. Without a working graphics card the planets become plain grey balls.
+Known limits: in windows narrower than about 500 pixels some names can touch. Without a working graphics card the planets become plain grey balls in front of a still galaxy.
 
 ## Read more
 

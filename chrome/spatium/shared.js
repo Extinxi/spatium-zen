@@ -1,12 +1,13 @@
 /**
- * shared.js: the few values that the background and the planets must agree on.
+ * shared.js: what the other files have in common: the canvas, the light, the path and the saved settings.
  *
- * They are kept in one place so the scene is one world: the planets are lit from
- * where the galaxy core really is, and the dust travels on the planets' real path.
+ * Everything on the start page is drawn by the graphics card on one canvas:
+ * universe.js draws the sky, planets.js the planets and their names, and start.js decides when.
  */
 window.SPATIUM = window.SPATIUM || {};
 
-/* Where the galaxy core is on screen. universe.js writes it, planets.js uses it as the light. */
+/* Where the middle of the galaxy is on screen. You can't see it, but every planet is lit from there.
+   universe.js writes it, planets.js uses it. */
 SPATIUM.core = { x: 0, y: 0 };
 
 /* The path the folders follow around the clock, seen in perspective.
@@ -14,20 +15,93 @@ SPATIUM.core = { x: 0, y: 0 };
    start.js adds cx, cy, rx and ry once it has measured the window. */
 SPATIUM.orbit = { ang: 0.35, tilt: -0.05, e: 0.36, on: false };
 
-/* A point on that path: a = angle, m = distance from the middle (1 is on the path).
-   Gives [x, y, k]. k is how close the point is, so everything there is drawn k times as big. */
-SPATIUM.onOrbit = function (a, m = 1) {
+/* A point on that path. Gives [x, y, k]. k is how close the point is, so everything there is drawn
+   k times as big. The dust in universe.js uses the same formula on the graphics card. */
+SPATIUM.onOrbit = function (angle) {
   const { cx, cy, rx, ry, tilt, e } = SPATIUM.orbit;
-  const depth = Math.sin(a) * m;
+  const depth = Math.sin(angle);
   const k = 1 / (1 - e * depth);
-  const x = Math.cos(a) * m * rx * k;
+  const x = Math.cos(angle) * rx * k;
   const y = depth * ry * k;
-  return [
-    cx + x * Math.cos(tilt) - y * Math.sin(tilt),
-    cy + x * Math.sin(tilt) + y * Math.cos(tilt),
-    k,
-  ];
+  return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt), k];
 };
 
-/* true when the system asks for less movement */
-SPATIUM.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* The choices behind the settings wheel, remembered in this browser. Until you choose,
+   motion is on unless your system asks for less movement. */
+SPATIUM.choices = (() => {
+  const choices = { motion: !matchMedia("(prefers-reduced-motion: reduce)").matches, shooting: true };
+  try {
+    Object.assign(choices, JSON.parse(localStorage.getItem("spatium") || "{}"));
+  } catch {} // storage can be turned off; the choices then last until the page is closed
+  return choices;
+})();
+SPATIUM.saveChoices = () => {
+  try {
+    localStorage.setItem("spatium", JSON.stringify(SPATIUM.choices));
+  } catch {}
+};
+
+/* The canvas. gl is null without a usable graphics card, and style.css then shows plain grey planets. */
+SPATIUM.gl = document.getElementById("space").getContext("webgl", {
+  alpha: false,
+  antialias: false, // every shape softens its own edges, which is cheaper and looks better
+  depth: false,
+  powerPreference: "low-power",
+});
+
+/**
+ * Compiles a program for the graphics card in the background.
+ * Returns a function that gives the finished program, or null while it isn't ready.
+ * The program knows its uniforms by name: program.u.uSize.
+ */
+SPATIUM.program = function (vertex, fragment, attributes) {
+  const gl = SPATIUM.gl;
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const program = gl.createProgram();
+  const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, "precision highp float;\n" + source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    return shader;
+  });
+  attributes.forEach((name, i) => gl.bindAttribLocation(program, i, name));
+  gl.linkProgram(program);
+  return () => {
+    if (program.u) return program;
+    if (gl.isContextLost()) return null;
+    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return null;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(shaders.map((s) => gl.getShaderInfoLog(s)).join("\n") || gl.getProgramInfoLog(program));
+    }
+    program.u = {};
+    for (let i = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
+      const { name } = gl.getActiveUniform(program, i);
+      program.u[name] = gl.getUniformLocation(program, name);
+    }
+    return program;
+  };
+};
+
+/* Points the first attributes at a list of numbers. sizes says how many numbers each attribute takes. */
+SPATIUM.useBuffer = function (buffer, sizes) {
+  const gl = SPATIUM.gl;
+  const stride = sizes.reduce((a, b) => a + b) * 4;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  let offset = 0;
+  for (let i = 0; i < 2; i++) {
+    if (!sizes[i]) {
+      gl.disableVertexAttribArray(i);
+      continue;
+    }
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, sizes[i], gl.FLOAT, false, stride, offset);
+    offset += sizes[i] * 4;
+  }
+};
+SPATIUM.newBuffer = function (numbers) {
+  const gl = SPATIUM.gl, buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(numbers), gl.STATIC_DRAW);
+  return buffer;
+};

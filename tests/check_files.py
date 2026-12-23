@@ -23,6 +23,11 @@ for link in re.findall(r'(?:src|href)="([^"]+)"', (page / "index.html").read_tex
     elif not (page / link).exists():
         problems.append(f"index.html: {link} does not exist")
 
+# the base plate must stay neutral: only example links, and only the search engine besides them
+for link in re.findall(r'url: "([^"]+)"', (page / "config.js").read_text(encoding="utf-8")):
+    if not re.fullmatch(r"https://example\.(com|org|net)/", link):
+        problems.append(f"config.js: {link} is not an example link")
+
 for doc in ROOT.glob("**/*.md"):
     for link in re.findall(r'\]\(([^)#\s]+)|(?:src|srcset)="([^"]+)"', doc.read_text(encoding="utf-8")):
         link = link[0] or link[1]

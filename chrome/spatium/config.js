@@ -18,94 +18,96 @@
 window.SPATIUM = window.SPATIUM || {};
 
 SPATIUM.settings = {
-  title: "Spatium", // name of the tab
-  searchText: "Quaere", // grey text in the search bar (Latin for "search")
-  backText: "Spatium", // button that closes a folder
-  latinDate: true, // false: the date in your own language
+  title: "New tab", // name of the tab
+  searchText: "Search", // grey text in the search bar
+  backText: "Back", // button that closes a folder
+  latinDate: false, // true: the date in Latin with Roman numerals
   searchUrl: "https://duckduckgo.com/", // any search engine that takes ?q=
   // extra settings sent with each search; these make DuckDuckGo black. Use {} for other engines.
   searchOptions: { kae: "d", k1: "-1", k7: "000000", kj: "000000", k8: "d4d4d8", k9: "ffffff", kaa: "8d8d8d" },
 };
 
+/* Everything below is an example. Give the folders your own names and links, and remove or add as many as you like. */
 SPATIUM.folders = [
   {
-    name: "Media",
-    planet: { kind: "living", size: 104, satellites: [{ distance: 1.75, size: 0.17, seconds: 26 }] },
+    name: "Folder 1",
+    planet: { kind: "storm", size: 116, ring: true, tilt: 0.42, satellites: [{ distance: 2.75, size: 0.1, seconds: 34 }] },
+    // a folder with groups: click a moon to see its row of links
     groups: [
       {
-        name: "Video",
+        name: "Group 1",
         links: [
-          { name: "YouTube", url: "https://www.youtube.com/" },
-          { name: "Vimeo", url: "https://vimeo.com/" },
+          { name: "Example link 1", url: "https://example.com/" },
+          { name: "Example link 2", url: "https://example.org/" },
+          { name: "Example link 3", url: "https://example.net/" },
         ],
       },
-      { name: "Music", links: [{ name: "Bandcamp", url: "https://bandcamp.com/" }] },
+      { name: "Group 2", links: [{ name: "Example link", url: "https://example.com/" }, { name: "Another link", url: "https://example.org/" }] },
     ],
   },
   {
-    name: "News",
+    name: "Folder 2",
+    planet: { kind: "living", size: 104, satellites: [{ distance: 1.75, size: 0.17, seconds: 26 }] },
+    // a folder with links only: each moon opens its link straight away
+    links: [
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
+    ],
+  },
+  {
+    name: "Folder 3",
     planet: { kind: "cloud", size: 80 },
     links: [
-      { name: "Hacker News", url: "https://news.ycombinator.com/" },
-      { name: "Wikinews", url: "https://www.wikinews.org/" },
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
     ],
   },
   {
-    name: "Games",
-    planet: { kind: "storm", size: 116, ring: true, tilt: 0.42, satellites: [{ distance: 2.75, size: 0.1, seconds: 34 }] },
-    links: [
-      { name: "itch.io", url: "https://itch.io/" },
-      { name: "Lichess", url: "https://lichess.org/" },
-    ],
-  },
-  {
-    name: "Code",
+    name: "Folder 4",
     planet: { kind: "volcanic", size: 84 },
     links: [
-      { name: "GitHub", url: "https://github.com/" },
-      { name: "MDN", url: "https://developer.mozilla.org/" },
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
     ],
   },
   {
-    name: "Maps",
+    name: "Folder 5",
     planet: { kind: "desert", size: 88, satellites: [{ distance: 1.65, size: 0.1, seconds: 19 }] },
-    links: [{ name: "OpenStreetMap", url: "https://www.openstreetmap.org/" }],
-  },
-  {
-    name: "Work",
-    planet: {
-      kind: "storm",
-      size: 122,
-      tilt: -0.2,
-      satellites: [
-        { distance: 1.6, size: 0.09, seconds: 17 },
-        { distance: 2.1, size: 0.13, seconds: 31 },
-      ],
-    },
     links: [
-      { name: "Mail", url: "https://mail.proton.me/" },
-      { name: "Calendar", url: "https://calendar.proton.me/" },
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
     ],
   },
   {
-    name: "Study",
+    name: "Folder 6",
     planet: { kind: "moon", size: 76 },
     links: [
-      { name: "Wikipedia", url: "https://www.wikipedia.org/" },
-      { name: "Khan Academy", url: "https://www.khanacademy.org/" },
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
     ],
   },
   {
-    name: "Books",
+    name: "Folder 7",
     planet: { kind: "calm", size: 96, ring: true, tilt: -0.38 },
     links: [
-      { name: "Project Gutenberg", url: "https://www.gutenberg.org/" },
-      { name: "Open Library", url: "https://openlibrary.org/" },
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
     ],
   },
   {
-    name: "Archive",
+    name: "Folder 8",
     planet: { kind: "ice", size: 72 },
-    links: [{ name: "Internet Archive", url: "https://archive.org/" }],
+    links: [
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
+    ],
+  },
+  {
+    name: "Folder 9",
+    planet: { kind: "darkmoon", size: 82 },
+    links: [
+      { name: "Link 1", url: "https://example.com/" },
+      { name: "Link 2", url: "https://example.org/" },
+    ],
   },
 ];

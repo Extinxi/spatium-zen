@@ -1,9 +1,18 @@
 /**
- * planets.js: draws every planet with WebGL.
+ * planets.js: draws the planets and their names.
  *
  * A planet is not a picture. For each pixel the graphics card works out which point of a real
- * sphere is there, what the ground looks like at that point, and how the light from the galaxy
- * core falls on it. That is why they turn, have true night sides and cast shadows on their rings.
+ * sphere is there, what the ground looks like at that point, and how the light falls on it.
+ * That is why they turn, have true night sides and cast shadows on their rings.
+ *
+ * That is a lot of work, and a planet turns very slowly. So it happens in two steps:
+ *
+ *   1. paint  A planet is painted on its own hidden sheet at twice its size, and only again
+ *             once it has turned about a third of a pixel. That is a few times a second.
+ *   2. show   Every frame the finished sheets are put on the screen, which costs almost nothing.
+ *             This is what makes the movement smooth at any frame rate.
+ *
+ * Names are sheets too, so they glide with their planet. Normal page text jumps from pixel to pixel.
  *
  * Each kind of planet is its own small program (TYPE below). One big program for all of them
  * would take many seconds to compile on Windows.
@@ -12,12 +21,11 @@
  *   5 thick cloud        6 desert           7 grey moon      8 dark moon
  *
  * Names in the shader: uC middle, uR radius, uL direction of the light, uSpin rotation,
- * uAxis lean, uSeed makes each planet unique, uLit brightness, uA opacity, uRing has a ring,
- * uH how selected it is (0 to 1), uW width of the outline.
+ * uAxis lean, uSeed makes each planet unique, uRing has a ring.
  */
 const PLANET_SHADER = `
-precision highp float;
-uniform vec2 uC; uniform float uR,uSeed,uSpin,uAxis,uLit,uA,uTime,uRing; uniform vec3 uL; uniform float uH,uW;
+uniform vec2 uC; uniform float uR,uSeed,uSpin,uAxis,uTime,uRing; uniform vec3 uL;
+/* noise: vn is smooth random hills, fbm adds finer and finer layers of it, ridge makes sharp crests */
 float h1(vec3 p){ p=fract(p*.1031+uSeed*.0137); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
@@ -25,7 +33,6 @@ float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
 const mat3 M=mat3(.00,.80,.60,-.80,.36,-.48,-.60,-.48,.64);
 float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=M*p*2.03; a*=.5; } return s; }
 float ridge(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*(1.-abs(vn(p)*2.-1.)); p=M*p*2.1; a*=.5; } return s; }
-/* ---- noise: vn is smooth random hills, fbm adds finer and finer layers of it, ridge makes sharp crests ---- */
 /* one size of crater: dark floor, bright raised rim, soft rays */
 float crater(vec3 p,float keep){ vec3 i=floor(p),f=fract(p); float s=0.;
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z),c=i+g; float k=h1(c+7.7); if(k>keep) continue;
@@ -108,160 +115,224 @@ vec4 shade(vec2 p){
     float air=TYPE==2?.55:(TYPE==5?.42:(TYPE<2?.26:0.)); c+=air*pow(1.-zs,2.6)*smoothstep(-.25,.7,geo);
     c+=.012+.02*pow(1.-zs,3.);
     o=vec4(vec3(c)*edge,edge); }
-  float air=TYPE==2?.5:(TYPE==5?.4:(TYPE<2?.18:0.)); if(air>0.&&r2>=.97){ float r=sqrt(r2); float gl=air*exp(-(r-1.)*17.)*smoothstep(-.35,.8,dot(p/r,L.xy)); o.rgb+=gl*(1.-o.a); }
+  float air=TYPE==2?.4:(TYPE==5?.32:(TYPE<2?.12:0.)); if(air>0.&&r2>=.97){ float r=sqrt(r2); float gl=air*exp(-(r-1.)*34.)*smoothstep(-.35,.8,dot(p/r,L.xy)); o.rgb+=gl*(1.-o.a); }
   if(uRing>0.){ float z=-(m.x*p.x+m.y*p.y)/m.z; vec3 P=vec3(p,z); float rr=length(P), d=ringD(rr);
     if(d>0.){ float along=dot(P,L), sh=1.; if(along<0.) sh=smoothstep(.93,1.05,sqrt(max(rr*rr-along*along,0.))); float br=(.2+.62*d)*(.04+.96*sh)*(.75+.25*abs(dot(m,L))); float al=d*.86;
       vec4 rg=vec4(vec3(br)*al,al); if(z>zs||r2>1.) o=rg+o*(1.-al); else o=o+rg*(1.-o.a); } }
   return o; }
-/* distance in pixels from the outside of the planet and its ring; 0 is exactly on the edge */
-float inPlane(vec2 p){ vec2 m=vec2(-sin(uAxis),cos(uAxis))*.94; return length(vec3(p,-dot(m,p)/.34)); }
-float outside(vec2 p){ float d=length(p)-1.;
-  if(uRing>0.){ float rr=inPlane(p), g=max(.2,length(vec2(inPlane(p+vec2(.004,0.))-rr,inPlane(p+vec2(0.,.004))-rr))/.004); d=min(d,max(rr-2.3,1.32-rr)/g); }
-  return d*uR; }
-/* four samples per pixel for smooth edges, then the outline of a selected planet */
-void main(){ vec2 f=vec2(gl_FragCoord.x-uC.x,gl_FragCoord.y-uC.y); vec4 s=vec4(0.);
-  for(int i=0;i<4;i++){ float k=float(i); s+=shade((f+vec2(mod(k,2.)-.5,floor(k*.5)-.5)*.5)/uR); } s*=.25;
-  s.rgb=pow(clamp(s.rgb*uLit*(1.+.35*uH),0.,1.),vec3(.88));
-  if(uH>.01){ float d=outside(f/uR); s=mix(s,vec4(1.),uH*smoothstep(-1.,0.,d)*(1.-smoothstep(uW-.5,uW+.5,d))); } // selected: a white outline right on the edge
-  gl_FragColor=s*uA; }`;
+void main(){ gl_FragColor=shade((gl_FragCoord.xy-uC)/uR); }`;
 
-/* draws a list of worlds on one see-through canvas; returns null if WebGL is off.
-   Each kind compiles in the background and its worlds fade in once it is ready. */
 SPATIUM.planetStage = function () {
-  const c = document.createElement("canvas");
-  c.className = "worlds";
-  c.setAttribute("aria-hidden", "true");
-  const gl = c.getContext("webgl", {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    powerPreference: "low-power",
-  });
-  if (!gl) return null;
-  const par = gl.getExtension("KHR_parallel_shader_compile"),
-    kinds = {};
-  let dead = false,
-    before = performance.now();
-  /* no usable graphics card: style.css then shows plain grey balls instead */
-  const fail = (why) => {
-    dead = true;
-    c.remove();
-    document.body.classList.add("nogl");
-    console.warn("Planets fall back to plain CSS:", why);
-  };
-  const sh = (t, s) => {
-    const o = gl.createShader(t);
-    gl.shaderSource(o, s);
-    gl.compileShader(o);
-    return o;
-  };
-  const start = (type) => {
-    const p = gl.createProgram(),
-      fs = sh(
-        gl.FRAGMENT_SHADER,
-        `#define TYPE ${type}\n#define STEPS ${type < 2 || type === 5 ? 1 : 3}\n` + PLANET_SHADER,
-      );
-    gl.attachShader(
-      p,
-      sh(
-        gl.VERTEX_SHADER,
-        "attribute vec2 a;uniform vec4 uB;void main(){gl_Position=vec4(uB.xy+a*uB.zw,0.,1.);}",
-      ),
-    );
-    gl.attachShader(p, fs);
-    gl.bindAttribLocation(p, 0, "a");
-    gl.linkProgram(p);
-    return { p, fs, U: null };
-  };
-  /* the finished program for one kind of planet, or null while it is still compiling */
-  const ready = (type) => {
-    const k = kinds[type] || (kinds[type] = start(type));
-    if (k.U) return k;
-    if (par && !gl.getProgramParameter(k.p, par.COMPLETION_STATUS_KHR)) return null;
-    if (!gl.getProgramParameter(k.p, gl.LINK_STATUS)) {
-      fail(gl.getShaderInfoLog(k.fs) || gl.getProgramInfoLog(k.p));
-      return null;
-    }
-    k.U = {};
-    for (const n of [
-      "uB",
-      "uC",
-      "uR",
-      "uSeed",
-      "uSpin",
-      "uAxis",
-      "uLit",
-      "uA",
-      "uTime",
-      "uRing",
-      "uL",
-      "uH",
-      "uW",
-    ])
-      k.U[n] = gl.getUniformLocation(k.p, n);
-    return k;
-  };
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const { gl, core, program, newBuffer, useBuffer } = SPATIUM;
+  const SHARP = 2; // sheets are twice as large as on screen, which gives soft edges when they are shown
+  const PER_FRAME = 700000; // how many pixels may be painted in one frame, so a busy frame never stutters
+
+  const paintSheet = "attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }";
+  const kinds = {};
+  const paintProgram = (type) =>
+    (kinds[type] ||= program(paintSheet, `#define TYPE ${type}\n#define STEPS ${type < 2 || type === 5 ? 1 : 3}\n` + PLANET_SHADER, ["a"]))();
+
+  /* puts a sheet on the screen: uBox = middle and half size in pixels, uPart = the part of the sheet that is used */
+  const PLACE = `
+    attribute vec2 a; uniform vec4 uBox; uniform vec2 uWindow, uPart; varying vec2 vAt, vP;
+    void main() { vP = a; vAt = (a * .5 + .5) * uPart;
+      gl_Position = vec4((uBox.xy + a * uBox.zw) / uWindow * 2. - 1., 0., 1.); }`;
+  /* The average of four points close together, so a sheet looks equally sharp wherever it is between two pixels. */
+  const SOFT = `
+    uniform sampler2D uSheet; uniform vec2 uStep; varying vec2 vAt, vP;
+    vec4 soft() { return .25 * (texture2D(uSheet, vAt + uStep * vec2(-.5, -.5)) + texture2D(uSheet, vAt + uStep * vec2(.5, -.5))
+      + texture2D(uSheet, vAt + uStep * vec2(-.5, .5)) + texture2D(uSheet, vAt + uStep * vec2(.5, .5))); }`;
+  /* uHalf = half the box in pixels, uLit brightness, uA opacity, uH how selected it is (0 to 1), uW width of the outline */
+  const showPlanet = program(PLACE, SOFT + `
+    uniform float uHalf, uR, uAxis, uRing, uLit, uA, uH, uW;
+    /* distance in pixels from the outside of the planet and its ring; 0 is exactly on the edge */
+    float inPlane(vec2 p) { vec2 m = vec2(-sin(uAxis), cos(uAxis)) * .94; return length(vec3(p, -dot(m, p) / .34)); }
+    float outside(vec2 p) { float d = length(p) - 1.;
+      if (uRing > 0.) { float rr = inPlane(p), g = max(.2, length(vec2(inPlane(p + vec2(.004, 0.)) - rr, inPlane(p + vec2(0., .004)) - rr)) / .004);
+        d = min(d, max(rr - 2.3, 1.32 - rr) / g); }
+      return d * uR; }
+    void main() {
+      vec4 s = soft();
+      s.rgb = pow(clamp(s.rgb * uLit * (1. + .35 * uH), 0., 1.), vec3(.88));
+      if (uH > .01) { float d = outside(vP * uHalf / uR); s = mix(s, vec4(1.), uH * smoothstep(-1., 0., d) * (1. - smoothstep(uW - .5, uW + .5, d))); } // a white outline right on the edge
+      gl_FragColor = s * uA;
+    }`, ["a"]);
+  const showName = program(PLACE, SOFT + "uniform float uA; void main() { gl_FragColor = soft() * uA; }", ["a"]);
+
+  const square = newBuffer([-1, -1, 1, -1, -1, 1, 1, 1]);
+  const paper = gl.createFramebuffer();
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  c.addEventListener("webglcontextlost", () => fail("graphics context lost"));
-  /* true when every world in the list could be drawn */
+
+  function newSheet(w, h, picture) {
+    const sheet = { texture: gl.createTexture(), w, h };
+    gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+    for (const size of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, size, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    if (picture) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return sheet;
+  }
+
+  /* ---------- step 1: paint ---------- */
+  const lightOn = (p) => {
+    const x = core.x - p.x, y = p.y - core.y, far = Math.hypot(x, y) || 1;
+    return [(x / far) * 0.82, (y / far) * 0.82, 0.572];
+  };
+
+  /* How badly a planet needs new paint: below 1 nobody can see a difference. */
+  function wear(p, ratio, time) {
+    const done = p.painted;
+    if (!done) return Infinity;
+    const light = lightOn(p), r = p.r * ratio;
+    return Math.max(
+      (Math.abs(p.spin - done.spin) * r) / 0.35, // turned a third of a pixel
+      Math.abs(r / done.r - 1) / 0.02,
+      (Math.hypot(light[0] - done.light[0], light[1] - done.light[1]) * r) / 0.35,
+      Math.abs(time - done.time) / 2, // drifting clouds
+    );
+  }
+
+  function paint(p, ratio, time) {
+    const kind = paintProgram(p.type);
+    if (!kind) return 0;
+    const r = p.r * ratio, big = r * SHARP, half = Math.ceil(big * (p.ring ? 2.4 : 1.3)) + 4, size = half * 2;
+    if (!p.sheet || p.sheet.w < size) {
+      if (p.sheet) gl.deleteTexture(p.sheet.texture);
+      const room = Math.min(Math.ceil(size * 1.3), gl.getParameter(gl.MAX_TEXTURE_SIZE)); // it will come closer later
+      p.sheet = newSheet(room, room);
+    }
+    const light = lightOn(p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, paper);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, p.sheet.texture, 0);
+    gl.viewport(0, 0, size, size);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    gl.useProgram(kind);
+    gl.uniform2f(kind.u.uC, half, half);
+    gl.uniform1f(kind.u.uR, big);
+    gl.uniform1f(kind.u.uSeed, p.seed);
+    gl.uniform1f(kind.u.uSpin, p.spin);
+    gl.uniform1f(kind.u.uAxis, p.axis);
+    gl.uniform1f(kind.u.uTime, time % 4000);
+    gl.uniform1f(kind.u.uRing, p.ring ? 1 : 0);
+    gl.uniform3f(kind.u.uL, ...light);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    p.painted = { spin: p.spin, r, light, time, size, half };
+    return size * size;
+  }
+
+  /* ---------- names ---------- */
+  /* Writes a name on a sheet, with the font, size and line breaks that the page gives it. */
+  function writeName(name, view) {
+    if (name.window === view.key) return; // only a new window size can change it
+    name.window = view.key;
+    const ratio = view.ratio;
+    const style = getComputedStyle(name.element), k = ratio * SHARP, pad = 12;
+    const font = `${style.fontWeight} ${parseFloat(style.fontSize) * k}px ${style.fontFamily}`;
+    if (name.sheet) gl.deleteTexture(name.sheet.texture);
+    const w = name.element.offsetWidth, h = name.element.offsetHeight, tall = parseFloat(style.lineHeight);
+    const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"), space = parseFloat(style.letterSpacing) || 0;
+    canvas.width = Math.ceil((w + pad * 2) * k);
+    canvas.height = Math.ceil((h + pad * 2) * k);
+    const lines = [""];
+    pen.font = font;
+    pen.letterSpacing = space * k + "px";
+    pen.textBaseline = "middle";
+    pen.fillStyle = "#fff";
+    pen.shadowColor = "#000";
+    const limit = (w - parseFloat(style.paddingLeft)) * k + 2;
+    for (const word of name.element.textContent.split(" ")) {
+      const longer = (lines.at(-1) + " " + word).trim();
+      if (lines.at(-1) && pen.measureText(longer).width > limit) lines.push(word);
+      else lines[lines.length - 1] = longer;
+    }
+    const top = h / 2 - ((lines.length - 1) * tall) / 2 + pad;
+    for (const blur of [12, 9, 9, 6, 6, 3]) { // a dark edge keeps the name readable in front of stars and planets
+      pen.shadowBlur = blur * k;
+      lines.forEach((text, i) => {
+        const wide = pen.measureText(text).width - space * k; // the last letter has empty space after it
+        pen.fillText(text, (canvas.width - wide) / 2, (top + i * tall) * k);
+      });
+    }
+    Object.assign(name, { w: w + pad * 2, h: h + pad * 2, sheet: newSheet(canvas.width, canvas.height, canvas) });
+  }
+
+  /* ---------- step 2: show ---------- */
+  function box(p, view, x, y, halfW, halfH, sheet, partW, partH) {
+    const k = view.ratio;
+    gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
+    gl.uniform2f(p.u.uWindow, view.W * k, view.H * k);
+    gl.uniform4f(p.u.uBox, x * k, (view.H - y) * k, halfW * k, halfH * k);
+    gl.uniform2f(p.u.uPart, partW / sheet.w, partH / sheet.h);
+    gl.uniform2f(p.u.uStep, partW / sheet.w / (halfW * k * 4), partH / sheet.h / (halfH * k * 4));
+  }
+
   return {
-    draw(host, list, t) {
-      if (dead) return true;
-      if (c.parentNode !== host) host.prepend(c);
-      const k = Math.min(devicePixelRatio || 1, 2),
-        w = Math.round(innerWidth * k),
-        h = Math.round(innerHeight * k);
-      const now = performance.now(),
-        step = Math.min(0.25, (now - before) / 600); // fade in over 0.6 seconds, whatever the frame rate is
-      let all = true;
-      before = now;
-      if (c.width !== w || c.height !== h) {
-        c.width = w;
-        c.height = h;
+    /* Paints what needs it most. Call this before anything is drawn on the screen.
+       Returns true when every planet is up to date. */
+    paint(worlds, view) {
+      useBuffer(square, [2]);
+      const waiting = worlds.map((p) => [wear(p, view.ratio, view.time), p]).filter(([w]) => w >= 1).sort((a, b) => b[0] - a[0]);
+      let painted = 0, left = waiting.length;
+      for (const [, p] of waiting) {
+        if (painted > PER_FRAME) break;
+        const pixels = paint(p, view.ratio, view.time);
+        if (pixels) left--;
+        painted += pixels;
       }
-      gl.viewport(0, 0, w, h);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      for (const p of list) {
-        const kind = ready(p.type);
-        if (dead) return true;
-        if (!kind) {
-          all = false;
+      return !left;
+    },
+
+    /* Shows the worlds, far ones first, and then the names. Returns true when all of them are fully visible. */
+    show(worlds, names, view) {
+      useBuffer(square, [2]);
+      let done = true;
+      let p = showPlanet();
+      if (!p) return false;
+      gl.useProgram(p);
+      for (const w of [...worlds].sort((a, b) => a.z - b.z)) {
+        if (!w.painted) {
+          done = false;
           continue;
         }
-        p.seen = SPATIUM.reducedMotion ? 1 : Math.min(1, (p.seen || 0) + step);
-        const alpha = p.a * p.seen;
-        if (alpha <= 0) continue;
-        const U = kind.U,
-          r = p.r * k,
-          x = p.x * k,
-          y = h - p.y * k,
-          e = r * (p.ring ? 2.4 : 1.3) + 6,
-          dx = SPATIUM.core.x - p.x,
-          dy = -(SPATIUM.core.y - p.y),
-          l = Math.hypot(dx, dy) || 1;
-        gl.useProgram(kind.p);
-        gl.uniform4f(U.uB, (x / w) * 2 - 1, (y / h) * 2 - 1, (e / w) * 2, (e / h) * 2);
-        gl.uniform2f(U.uC, x, y);
-        gl.uniform1f(U.uR, r);
-        gl.uniform1f(U.uSeed, p.seed);
-        gl.uniform1f(U.uSpin, p.spin);
-        gl.uniform1f(U.uAxis, p.axis);
-        gl.uniform1f(U.uTime, t % 4000);
-        gl.uniform1f(U.uLit, p.lit);
-        gl.uniform1f(U.uA, alpha);
-        gl.uniform1f(U.uRing, p.ring ? 1 : 0);
-        gl.uniform1f(U.uH, p.hot || 0);
-        gl.uniform1f(U.uW, Math.max(1.6 * k, r * 0.03));
-        gl.uniform3f(U.uL, (dx / l) * 0.82, (dy / l) * 0.82, 0.572);
+        w.seen = Math.min(1, (w.seen || 0) + view.dt / 0.6); // fades in once it is painted
+        if (w.seen < 1) done = false;
+        const alpha = w.a * w.seen;
+        if (alpha <= 0.002) continue;
+        const { size, half, r } = w.painted, grown = (w.r * view.ratio) / r, halfBox = (half / SHARP) * grown;
+        box(p, view, w.x, w.y, halfBox / view.ratio, halfBox / view.ratio, w.sheet, size, size);
+        gl.uniform1f(p.u.uHalf, halfBox);
+        gl.uniform1f(p.u.uR, w.r * view.ratio);
+        gl.uniform1f(p.u.uAxis, w.axis);
+        gl.uniform1f(p.u.uRing, w.ring ? 1 : 0);
+        gl.uniform1f(p.u.uLit, w.lit);
+        gl.uniform1f(p.u.uA, alpha);
+        gl.uniform1f(p.u.uH, w.hot);
+        gl.uniform1f(p.u.uW, Math.max(1.6 * view.ratio, w.r * view.ratio * 0.03));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      return all;
+      p = showName();
+      if (!p) return false;
+      gl.useProgram(p);
+      for (const n of names) {
+        if (n.a <= 0.002) continue;
+        writeName(n, view);
+        box(p, view, n.x, n.y, n.w / 2, n.h / 2, n.sheet, n.sheet.w, n.sheet.h);
+        gl.uniform1f(p.u.uA, n.a);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      return done;
+    },
+
+    /* gives the memory back */
+    forget(planets) {
+      for (const sheet of planets.flatMap((p) => [p.world.sheet, p.name?.sheet])) if (sheet) gl.deleteTexture(sheet.texture);
     },
   };
 };

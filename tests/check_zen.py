@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [layout] [colours]
+"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [motion] [layout] [colours]
 
   page     every folder opens and closes, planets and rings can be clicked, the mouse doesn't move the view
+  motion   everything stops when you click away, change tabs or use the settings wheel, and starts again
   layout   at 44 points of the turn, in seven window shapes, no planet or name covers anything
   colours  opens Zen's menus, settings and built-in pages and looks for white areas and unreadable text
 
-Without a name, all three run. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
+Without a name, all four run. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
 """
 import json
 import sys
@@ -23,7 +24,7 @@ INTENDED = ("button-background", "button#", "zen-settings-button-primary", "togg
 def check_page(zen):
     r = json.loads(zen.run("""
       const out = {}, planets = [...document.querySelectorAll('#orbit .planet')], view = () =>
-        ['#space', '.worlds', '#ui'].map((s) => getComputedStyle(document.querySelector(s)).transform).join();
+        ['#space', '#orbit', '#ui'].map((s) => getComputedStyle(document.querySelector(s)).transform).join();
       const before = view();
       for (let i = 0; i < 20; i++) document.dispatchEvent(new MouseEvent('mousemove', { clientX: i * 40, clientY: i * 30, bubbles: true }));
       await sleep(200);
@@ -36,13 +37,47 @@ def check_page(zen):
         out.folders[p.getAttribute('aria-label')] = document.querySelectorAll('#moons .planet').length - 1;
         dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(60);
       }
-      await sleep(700);
+      await sleep(1200);
       out.closed = !document.body.classList.contains('open') && !document.querySelector('#moons .planet');
       return JSON.stringify(out);"""))
     print("  ", r)
     problems = [k for k in ("still", "closed", "webgl") if not r[k]]
     problems += [f"{n} has no moons" for n, c in r["folders"].items() if c < 1]
     return problems + ([f"{r['unclickable']} planets can't be clicked"] if r["unclickable"] else [])
+
+
+def check_motion(zen):
+    problems = []
+    frames = lambda: zen.run("const f = SPATIUM.frames; await sleep(700); return SPATIUM.frames - f")
+
+    def expect(what, moving):
+        seen = frames()
+        print(f"   {what}: {seen} frames in 0.7 seconds")
+        if (seen > 3) != moving:
+            problems.append(f"{what}: {seen} frames")
+
+    focus = "const w = main(); w.focus(); w.gBrowser.selectedBrowser.focus(); await sleep(400); return 1"
+    zen.run(MAIN + focus, browser=True)
+    expect("on the page", True)
+    zen.run(MAIN + "main().gURLBar.focus(); await sleep(400); return 1", browser=True)
+    expect("clicked away, into the address bar", False)
+    zen.run(MAIN + focus, browser=True)
+    expect("back on the page", True)
+    zen.run(MAIN + "const b = main().gBrowser; b.selectedTab = b.addTrustedTab('about:blank'); await sleep(600); return 1", browser=True)
+    expect("another tab is open", False)
+    zen.run(MAIN + "const b = main().gBrowser; b.removeTab(b.selectedTab); await sleep(300);" + focus, browser=True)
+    expect("back from the other tab", True)
+    switch = "document.getElementById('wheel').click(); document.querySelector('#settings [name=motion]').click(); await sleep(2500); return 1"
+    zen.run(switch)
+    expect("motion turned off", False)
+    zen.run("document.querySelector('#orbit .planet').click(); await sleep(1500); return 1")
+    expect("a folder opened with motion off", False)
+    zen.call("WebDriver:Refresh", {})
+    zen.run("await sleep(5000); return 1")
+    expect("still off after a reload", False)
+    zen.run(switch)
+    expect("motion turned on again", True)
+    return problems
 
 
 def check_layout(zen):
@@ -53,9 +88,14 @@ def check_layout(zen):
           const bad = {}, box = (e) => e.getBoundingClientRect(), count = (k) => (bad[k] = (bad[k] || 0) + 1);
           const overlap = (a, b, slack) => a.left < b.right - slack && a.right > b.left + slack && a.top < b.bottom - slack && a.bottom > b.top + slack;
           for (let k = 0; k < 44; k++) {
-            SPATIUM.orbit.ang = (k / 44) * Math.PI * 2; await sleep(45);
-            const ui = ['clock', 'date', 'searchbox'].map((id) => [id, box(document.getElementById(id))]);
-            const all = [...document.querySelectorAll('#orbit .planet')].map((e) => [box(e), box(e.querySelector('.label'))]);
+            SPATIUM.orbit.ang = (k / 44) * Math.PI * 2;
+            for (const f = SPATIUM.frames; SPATIUM.frames < f + 2;) await sleep(8);
+            const ui = ['clock', 'date', 'searchbox', 'wheel'].map((id) => [id, box(document.getElementById(id))]);
+            const all = [...document.querySelectorAll('#orbit .planet')].map((e) => {
+              const ball = box(e), n = box(e.querySelector('.label')); // names are pushed back inside the window, as in placeName()
+              const push = Math.max(0, 4 - n.left) - Math.max(0, n.right - innerWidth + 4);
+              return [ball, { left: n.left + push, right: n.right + push, top: n.top, bottom: n.bottom }];
+            });
             all.forEach(([ball, name], i) => {
               for (const [id, r] of ui) { if (overlap(ball, r, 4)) count('planet on ' + id); if (overlap(name, r, 2)) count('name on ' + id); }
               if (name.left < 0 || name.right > innerWidth || name.bottom > innerHeight || ball.top < 0) count('outside the window');
@@ -110,11 +150,11 @@ def check_colours(zen):
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    checks = {"page": check_page, "layout": check_layout, "colours": check_colours}
+    checks = {"page": check_page, "motion": check_motion, "layout": check_layout, "colours": check_colours}
     problems = []
     for name in sys.argv[2:] or checks:
         print(name)
-        with Zen(sys.argv[1]) as zen:
+        with Zen(sys.argv[1], port=2830 + list(checks).index(name)) as zen:
             zen.open((zen.profile / "chrome/spatium/index.html").as_uri())
             zen.run("await sleep(4000); return 1")
             problems += [f"{name}: {p}" for p in checks[name](zen)]

@@ -28,6 +28,14 @@
   <div id="links"></div>
 </div>
 
+<button id="wheel" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2h3.6l.5 2.7 1.9.8L18.5 4 21 6.5l-1.6 2.2.8 1.9 2.8.5v3.6l-2.8.5-.8 1.9 1.6 2.2-2.5 2.5-2.3-1.5-1.9.8-.5 2.7h-3.6l-.5-2.7-1.9-.8L5.5 21.8 3 19.3l1.6-2.2-.8-1.9L1 14.7v-3.6l2.8-.5.8-1.9L3 6.5 5.5 4l2.3 1.5 1.9-.8z"/><circle cx="12" cy="12.9" r="3.4"/></svg>
+</button>
+<div id="settings" role="group" aria-label="Settings" hidden>
+  <label>Motion<input type="checkbox" role="switch" name="motion"></label>
+  <label>Shooting stars<input type="checkbox" role="switch" name="shooting"></label>
+</div>
+
 <!-- plain scripts and not modules: Firefox blocks modules on pages opened from disk. The order matters. -->
 <script src="config.js"></script>
 <script src="shared.js"></script>

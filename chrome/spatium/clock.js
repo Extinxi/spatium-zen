@@ -1,11 +1,11 @@
 /**
  * clock.js: the clock and the date under it.
- * The date is in Latin with Roman numerals. Set latinDate to false in config.js for your own language.
+ * The date is in your own language, or in Latin with Roman numerals if latinDate is true in config.js.
  */
 (function () {
   const c = document.getElementById("clock"),
     dt = document.getElementById("date");
-  const LATIN = SPATIUM.settings.latinDate !== false;
+  const LATIN = SPATIUM.settings.latinDate === true;
   const DIES = ["Solis", "Lunae", "Martis", "Mercurii", "Iovis", "Veneris", "Saturni"];
   const MENS = [
     "Ianuarii",
@@ -64,6 +64,10 @@
       "  ·  " +
       roman(d.getFullYear());
   }
-  tick();
-  setInterval(tick, 1000);
+  /* The clock only changes once a minute, so it wakes up right after the next minute starts. */
+  (function wait() {
+    tick();
+    setTimeout(wait, 60050 - (Date.now() % 60000));
+  })();
+  document.addEventListener("visibilitychange", tick);
 })();

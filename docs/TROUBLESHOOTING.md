@@ -16,4 +16,6 @@ python install.py --apply --profile "C:\path\to\the\profile"
 
 **Something in the browser is white, grey or blue.** Zen may have changed a name in an update. See the last part of [How it works](HOW-IT-WORKS.md), or open an issue with your Zen version and a screenshot.
 
-**Everything stands still.** Your system asks for less movement. On Windows, the setting is Accessibility > Visual effects > Animation effects.
+**Everything stands still.** That is normal while you work somewhere else: click on the page and it moves again. If it doesn't, open the settings wheel in the lower right corner and turn on Motion. It starts turned off if your system asks for less movement. On Windows, that setting is Accessibility > Visual effects > Animation effects.
+
+**The movement isn't smooth.** Check that hardware acceleration is on in Zen's settings. If the computer is busy with something heavy, turn off Motion with the settings wheel.
