@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0 (26 December 2026)
+
+The start page, in the look **Spatium for Zen**:
+
+- Nothing follows your pointer any more. The path through the dots is gone, and the clock and the names stay still
+- The dust around a planet no longer ripples when you point at it
+- A real sky: thousands of stars, most of them very faint and a few bright ones
+- The search bar and the settings box are smooth bubbles
+
+The browser window:
+
+- Menus, tabs, buttons and the address bar are round bubbles, with stars behind the menus and the sidebar
+- The symbols are clear lines, no longer dots
+- Fixed: the symbols in Zen's main menu were far too big
+- Fixed: the line between pinned and normal tabs was half dots, half line
+- Settings, add-ons and Zen's other pages have the same round boxes
+- `install.py` also sets `widget.windows.mica.popups` on Windows, which the menus need
+- New help for searches that open in Zen's floating preview, in Troubleshooting
+
 ## 1.4.0 (26 December 2026)
 
 The look **Spatium for Zen** is now dots all the way: the start page and the browser window around it.

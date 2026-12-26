@@ -6,15 +6,15 @@
 | --- | --- |
 | `chrome/userChrome.css` | Loads the three files below, in that order. The last one wins |
 | `chrome/spatium-theme.css` | The browser window in black: sidebar, tabs, address bar, menus, split view, settings window |
-| `chrome/spatium-icons.css` | The symbols made of dots and the small galaxy, as variables. Made by `tools/make_icons.py`, so don't edit it by hand |
-| `chrome/spatium-browser.css` | Uses those symbols, and draws the fields of dots in menus, tabs and buttons |
+| `chrome/spatium-icons.css` | The symbols, a piece of sky and the small galaxy, as variables. Made by `tools/make_icons.py`, so don't edit it by hand |
+| `chrome/spatium-browser.css` | Uses those symbols, and draws the round menus, tabs and buttons |
 | `chrome/userContent.css` | Pages inside the browser: built-in pages and a few websites |
 | `chrome/spatium/config.js` | Your folders, links and texts |
 | `chrome/spatium/index.html`, `style.css` | The start page and the look of everything that isn't drawn |
 | `chrome/spatium/shared.js` | The canvas, the path the planets follow, and the saved settings |
 | `chrome/spatium/universe.js` | The sky |
 | `chrome/spatium/planets.js` | Makes a map of each planet's ground, and draws the planets and their names |
-| `chrome/spatium/dots.js`, `dots.css` | The look "dots": the planets, the galaxy, the letters and the path behind the pointer |
+| `chrome/spatium/dots.js`, `dots.css` | The look "dots": the planets, the galaxy, the stars and the letters |
 | `chrome/spatium/start.js` | Clicks, folders, layout, the camera and the light, movement and the settings wheel |
 | `chrome/spatium/clock.js` | Clock and date |
 | `install.py` | Copies the files into your profile, and takes them out again |
@@ -34,7 +34,7 @@ Some parts need more than that:
 
 ### Symbols and menus
 
-`tools/make_icons.py` draws each symbol twice: as a row of dots and as a thin line. A button shows the dots, and the line when you point at it. Every symbol is a small picture inside the style file, so nothing is loaded from anywhere. The field of dots in a menu row or a tab is one repeated gradient, which costs next to nothing.
+`tools/make_icons.py` draws each symbol as a thin line, and a piece of sky that can be laid side by side. Every symbol is a small picture inside the style file, so nothing is loaded from anywhere. A style in `userChrome.css` can't reach the box inside a menu (`::part(content)`), so the round boxes are set through the names Zen reads itself, such as `--panel-background-color`. Zen also draws corners as something between round and square; `corner-shape: round` makes them round.
 
 ## The start page
 
@@ -46,7 +46,7 @@ Everything you see in space is drawn by the graphics card on one canvas. On top 
 
 - **Planets.** Up to 30,000 points on a ball, in an order where the first hundred, thousand or ten thousand are always spread evenly. A planet gets as many as its size needs, and more appear as you fly closer. When you point at it, each point moves to a place in the folder's symbol, and so do the points of the ring.
 - **Letters.** The page writes a word where nobody sees it, measures how deep each spot lies inside a stroke, and puts dots there, deepest first and never closer than a set distance. The real text stays in the page, see-through, so screen readers and the keyboard work as before.
-- **The path behind the pointer.** The page remembers the last 16 places of the pointer and how old they are. Each pushes the dots to its sides, less and less, for a second and a half.
+- **The sky.** Up to 9,000 stars, depending on the size of the window. As in the real sky, there are about three times fewer stars for each step brighter, so most are barely visible and a few stand out.
 
 The rest of this chapter is about Classic, except the path, the layout and when it stops, which both looks share.
 

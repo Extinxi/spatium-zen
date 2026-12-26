@@ -22,6 +22,12 @@ KEEP = Path("spatium/config.js")  # belongs to the user once it exists
 MARK = "// Spatium: lets Zen read the chrome folder"
 EXTRA = ("spatium-theme.css", "spatium-icons.css", "spatium-browser.css")  # loaded by userChrome.css
 PREF = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+MENU_MARK = "// Spatium: draws the menus itself, in place of the grey glass of Windows"
+MENU_PREF = 'user_pref("widget.windows.mica.popups", 0);'
+
+SETTINGS = [(MARK, PREF, "lets Zen read the chrome folder")]
+if sys.platform == "win32":
+    SETTINGS.append((MENU_MARK, MENU_PREF, "lets Spatium draw the menus"))
 
 
 def zen_folder():
@@ -70,12 +76,14 @@ def install(profile, apply):
             print(f"  kept your old {name.name} as {backup.name}")
         shutil.copy2(source, target)
     user_js = profile / "user.js"
-    if PREF not in read(user_js):
+    for mark, pref, what in SETTINGS:
+        if pref in read(user_js):
+            continue
         changes += 1
-        print(("  add" if apply else "  would add") + " the setting that lets Zen read the chrome folder, in user.js")
+        print(("  add" if apply else "  would add") + f" the setting that {what}, in user.js")
         if apply:
             text = read(user_js)
-            user_js.write_text(text + ("" if not text or text.endswith("\n") else "\n") + f"{MARK}\n{PREF}\n", encoding="utf-8")
+            user_js.write_text(text + ("" if not text or text.endswith("\n") else "\n") + f"{mark}\n{pref}\n", encoding="utf-8")
     if not changes:
         print("Already up to date.")
     elif not apply:
@@ -107,9 +115,10 @@ def remove(profile):
         shutil.rmtree(page)
         print("  removed the start page")
     user_js = profile / "user.js"
-    if MARK in read(user_js):
-        user_js.write_text(read(user_js).replace(f"{MARK}\n{PREF}\n", ""), encoding="utf-8")
-        print("  removed the setting from user.js")
+    for mark, pref, _ in SETTINGS:
+        if mark in read(user_js):
+            user_js.write_text(read(user_js).replace(f"{mark}\n{pref}\n", ""), encoding="utf-8")
+            print(f"  removed a setting from user.js: {pref}")
     print("Done. Restart Zen.")
 
 

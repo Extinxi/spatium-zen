@@ -7,8 +7,8 @@
  *   home view     the folders circle the clock
  *   folder view   one large planet, with its groups and links as moons
  *
- * The look "dots" uses the same places and clicks, but draws with dots.js. There your
- * pointer leaves a path through the dots, and you can drag or scroll to turn everything around the clock.
+ * The look "dots" uses the same places and clicks, but draws with dots.js. There you can
+ * drag or scroll to turn everything around the clock.
  *
  * The last part decides when things move: never while you are somewhere else, and not at all
  * when motion is turned off with the settings wheel.
@@ -175,7 +175,7 @@
 
   /* what every part needs to know about this frame */
   const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, fly: 0, open: 0, moving: true, gliding: false, settling: true,
-    mouse: { x: -999, y: -999, seen: -9 }, wake: new Float32Array(48), hot: [0, 0, 0], calm: [0, 0, 1, 1], flyFrom: [0, 0], glide }; // these are for the look "dots"
+    mouse: { x: -999, y: -999, seen: -9 }, calm: [0, 0, 1, 1], flyFrom: [0, 0], glide }; // these are for the look "dots"
   let paused = false, speed = 1, age = 0; // speed: 1 = the planets travel, 0 = they wait
   let sky = null, stage = null;
   if (SPATIUM.gl) {
@@ -314,7 +314,6 @@
       }
       placeName(planet, SPATIUM.dots ? Math.min(1, 0.72 + 0.4 * depth + planet.world.hot) : 0.55 + 0.45 * depth);
       planet.name.hot = planet.world.hot;
-      if (planet.world.hot > 0.4) Object.assign(view.hotGoal, { x, y, on: 1 });
       worlds.push(planet.world);
       names.push(planet.name);
     });
@@ -468,21 +467,7 @@
   let landed = 0, push = 0, pull = null, dragged = false; // push: how fast you set everything turning
   const words = SPATIUM.dots ? { clock: { element: $("clock"), still: true, apart: true, hot: 0.6 }, date: { element: $("date"), still: true }, field: { element: form.q, still: true }, title: { element: $("foldername"), still: true }, back: { element: back, still: true } } : null;
 
-  /* The path your pointer leaves through the dots, which closes again, and the dust that lights up around a planet you point at. */
-  const WAKE = 1.5; // seconds until it is closed
-  let trail = [];
-  function follow(flow) {
-    const m = view.mouse, now = performance.now() / 1000, last = trail[0];
-    if (flow < 0.5 || !choices.motion) trail = [];
-    else if (m.x > -1 && (!last || Math.hypot(m.x - last.x, m.y - last.y) > 14 + innerHeight * 0.013)) trail.unshift({ x: m.x, y: m.y, from: now });
-    trail = trail.filter((t) => now - t.from < WAKE).slice(0, 16);
-    for (let i = 0; i < 16; i++) {
-      const t = trail[i], age = t ? (now - t.from) / WAKE : 1, end = 1 - Math.max(0, i - 11) / 5; // the oldest ones fade out before they are dropped
-      view.wake.set(t ? [t.x, t.y, Math.min(1, age * 14) * (1 - age) ** 2 * end] : [-9999, -9999, 0], i * 3);
-    }
-    const goal = view.hotGoal || {};
-    view.hot = [goal.x ?? view.hot[0], goal.y ?? view.hot[1], glide(view.hot[2], goal.on ? 1 : 0, 0.25)];
-    view.hotGoal = {};
+  function follow() {
     view.flyFrom = target.from ? [target.x ?? target.from[0], target.y ?? target.from[1]] : [orbit.cx, orbit.cy];
     if (!pull) push = glide(push, 0, 0.7);
   }
@@ -551,7 +536,7 @@
 
     if (!moving && choices.motion) view.flow = 0; // you left: stop at once
     // turning motion off, or pointing at a planet, lets things glide to a stop
-    if (SPATIUM.dots) follow(view.flow ?? 0);
+    if (SPATIUM.dots) follow();
     const flow = (view.flow = glide(view.flow ?? (moving ? 1 : 0), moving ? 1 : 0, 0.18));
     speed = glide(speed, paused ? 0 : 1, 0.18);
     moonSpeed = glide(moonSpeed, moonsPaused ? 0 : 1, 0.18);

@@ -14,7 +14,7 @@
 
 Spatium has two parts:
 
-- **A theme.** The whole browser is black with white text: sidebar, tabs, menus, split view, settings and error pages. The symbols are made of dots, menus and tabs light up with a field of dots, and a small galaxy turns in the sidebar.
+- **A theme.** The whole browser is black with white text: sidebar, tabs, menus, split view, settings and error pages. Menus, tabs and buttons are smooth, round bubbles with clear symbols. There are stars in the menus and the sidebar, and a small galaxy turns at the bottom.
 - **A start page.** Every folder is a planet that circles the clock. Click one and its links become moons.
 
 The start page has two looks. You choose with one word in `config.js`:
@@ -31,7 +31,7 @@ The planets are calculated, not drawn from pictures:
 - **Depth.** You look down on planets close by and see far ones from the side, so their rings open and close as they travel. The closest are about three and a half times as large as the farthest.
 - **Light and shadow.** Planets turn and have a night side. Rings and moons cast shadows, and clouds move above the ground.
 - **A flight to every folder.** Click a planet and you fly to it, while the others slide past.
-- **A living sky.** A galaxy turns slowly behind it all, with small shooting stars now and then. With the dots, your pointer leaves a path that closes again, and you can drag or scroll to send the planets around.
+- **A living sky.** A galaxy turns slowly behind it all, with small shooting stars now and then. The sky has as many stars as a dark night, most of them very faint. With the dots, you can drag or scroll to send the planets around.
 - **Quiet when you want it.** Everything stops as soon as you click away or change tabs. The settings wheel in the corner has switches for motion and shooting stars.
 - **Fits your window.** The path adapts to tall, wide and split windows.
 - **Clock, date and search bar.** You choose the search engine, whether a search opens in a new tab, and the language of the date, Latin included. Planets and folders also work with only the keyboard.
@@ -64,7 +64,7 @@ This needs [Python](https://www.python.org/downloads/) 3.8 or newer.
 
 ### By hand
 
-1. In Zen, open `about:config`, search for `toolkit.legacyUserProfileCustomizations.stylesheets` and set it to `true`. Without this, Zen ignores theme files.
+1. In Zen, open `about:config`, search for `toolkit.legacyUserProfileCustomizations.stylesheets` and set it to `true`. Without this, Zen ignores theme files. On Windows, also set `widget.windows.mica.popups` to `0`, so the menus get their round boxes. (`install.py` does both.)
 2. Open `about:profiles`. Next to the profile that is in use, open the **Root Directory**.
 3. If there is no folder called `chrome`, make one. If you already have a `userChrome.css` or `userContent.css` in it, keep a copy.
 4. Copy everything inside this project's `chrome` folder into it.

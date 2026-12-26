@@ -223,9 +223,13 @@
   }
 }
 
-/* ---------- Letters of the start page on Zen's own pages (settings, add-ons, ...) ---------- */
+/* ---------- Letters and round boxes of the start page on Zen's own pages (settings, add-ons, ...) ---------- */
 @font-face { font-family: "Instrument Sans"; font-weight: 400 600; src: url("spatium/instrument-sans.woff2") format("woff2"); }
 @-moz-document url-prefix("about:") {
   :root, body { font-family: "Instrument Sans", "Segoe UI", sans-serif !important; }
-  hr { border: 0 !important; height: 2px !important; background: radial-gradient(circle, #ffffff66 0.75px, transparent 1.15px) 0 0 / 5px 2px repeat-x !important; }
+  hr { border: 0 !important; height: 1px !important; background: linear-gradient(90deg, transparent, #ffffff3d 18%, #ffffff3d 82%, transparent) !important; }
+  /* the same round boxes as in the window */
+  :root { --border-radius-small: 12px !important; --border-radius-medium: 16px !important; --border-radius-large: 22px !important; --button-border-radius: 999px !important; --input-border-radius: 999px !important; --box-border-radius: 22px !important; --card-border-radius: 22px !important; }
+  button:not(.close, [role="tab"]), input:is([type="text"], [type="search"], [type="number"], :not([type])), menulist, select { border-radius: 999px !important; }
+  .category, .card, .addon.card, setting-group, groupbox { border-radius: 18px !important; }
 }

@@ -3,8 +3,8 @@
 
     python tools/make_icons.py
 
-A symbol is the d of an SVG path in a box of 24 by 24. The dots are the same path with a dash of length zero and round
-ends, so there is nothing else to draw. The rules in spatium-browser.css use them as var(--dot-NAME) and var(--line-NAME).
+A symbol is the d of an SVG path in a box of 24 by 24. The rules in spatium-browser.css use it as var(--line-NAME).
+Besides the symbols there is a galaxy and a sky of stars, for what lies behind menus and tabs.
 """
 import math
 import random
@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 ICONS = {
     "back": "M19 12H5M11 6l-6 6 6 6", "forward": "M5 12h14M13 6l6 6-6 6", "reload": "M19 12a7 7 0 1 1-2.2-5.1M19 4v4.6h-4.6",
-    "close": "M6 6l12 12M18 6l-5 5M11 13l-5 5", "plus": "M12 5v14M5 12h5M14.5 12h4.5", "sidebar": "M4 5h16v14H4zM9.5 7v10", "menu": "M5 7h14M5 12h14M5 17h14",
+    "close": "M6 6l12 12M18 6L6 18", "plus": "M12 5v14M5 12h14", "sidebar": "M4 5h16v14H4zM9.5 7v10", "menu": "M5 7h14M5 12h14M5 17h14",
     "right": "M9 6l6 6-6 6", "down": "M6 9l6 6 6-6", "search": "M10.5 5a5.5 5.5 0 1 0 .01 0M15 15l5 5", "window": "M4 5h16v14H4zM6 9.500h12",
     "mask": "M3 9c5-2 13-2 18 0-1 7-6 8-9 4-3 4-8 3-9-4z", "history": "M12 4a8 8 0 1 0 .01 0M12 8v4l3 2", "star": "M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.700z",
     "download": "M12 4v11M7 11l5 5 5-5M5 20h14", "key": "M8 8a4 4 0 1 0 .01 0M12 12h8M18 14.500v2", "piece": "M5 8h4a2.2 2.2 0 1 1 4 0h5v4a2.2 2.2 0 1 1 0 4v4H5z",
@@ -46,13 +46,23 @@ def galaxy(count=1500):
     return "".join(f"<path d='{''.join(d)}' fill='none' stroke='#fff' stroke-opacity='{o}' stroke-width='{0.7 + o * 0.45:.2f}' stroke-linecap='round'/>" for o, d in groups.items())
 
 
+def sky(count=210, size=420):
+    """A piece of sky that can be laid side by side: about three times fewer stars for each step brighter."""
+    r = random.Random(11)
+    out = []
+    for _ in range(count):
+        light = min(1, 0.17 * (r.random() + 0.0004) ** -0.3)
+        out.append(f"<circle cx='{r.random() * size:.0f}' cy='{r.random() * size:.0f}' r='{0.4 + 0.75 * light * light:.2f}' fill-opacity='{light:.2f}'/>")
+    return "<g fill='#fff'>" + "".join(out) + "</g>"
+
+
 def main():
     lines = ["/* Written by tools/make_icons.py. Change the symbols there, not here. */", ":root {"]
     for name, d in ICONS.items():
         both = "fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round'"
-        lines.append(f"  --dot-{name}: {url(f'''<path {both} stroke-width='1.95' stroke-dasharray='0 2.75' d='{d}'/>''')};")
-        lines.append(f"  --line-{name}: {url(f'''<path {both} stroke-width='1.9' d='{d}'/>''')};")
+        lines.append(f"  --line-{name}: {url(f'''<path {both} stroke-width='1.7' d='{d}'/>''')};")
     lines.append(f"  --spatium-galaxy: {url(galaxy(), '0 0 200 200')};")
+    lines.append(f"  --spatium-sky: {url(sky(), '0 0 420 420')};")
     lines.append("}")
     out = Path(__file__).resolve().parent.parent / "chrome/spatium-icons.css"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

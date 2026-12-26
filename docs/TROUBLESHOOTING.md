@@ -2,6 +2,10 @@
 
 **Nothing changed after installing.** Restart Zen fully, with all windows closed. Then check that `toolkit.legacyUserProfileCustomizations.stylesheets` is `true` in `about:config`, and that the files are in the profile marked as in use in `about:profiles`.
 
+**A search opens in a floating preview, not in a tab.** Zen does that with links from a pinned or Essential tab (it calls it Glance). Open `about:config` and set `zen.glance.open-essential-external-links` to `false`. If you also want everything you type in the address bar to open in a new tab, set `browser.urlbar.openintab` to `true`.
+
+**The menus are grey or square on Windows.** Set `widget.windows.mica.popups` to `0` in `about:config` and restart Zen.
+
 **The installer picked the wrong profile.** Run it with `--profile` and the Root Directory from `about:profiles`:
 
 ```
