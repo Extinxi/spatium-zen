@@ -262,6 +262,17 @@ body.open #folder {
     border-color 0.2s;
   z-index: 3;
 }
+#back svg {
+  width: 0.4em;
+  height: 0.72em;
+  margin-right: 0.5em;
+  vertical-align: -0.01em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 #back:hover,
 #back:focus-visible {
   color: #fff;

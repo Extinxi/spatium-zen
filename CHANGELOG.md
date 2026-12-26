@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 (26 December 2026)
+
+- The arrow on the button **Back** is as tall as the letters and level with them
+- Centred: the settings wheel, and seven symbols in the browser window (moon, sound, undo, extensions, find, folder and private window)
+
 ## 1.5.0 (26 December 2026)
 
 The start page, in the look **Spatium for Zen**:

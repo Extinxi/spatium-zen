@@ -22,7 +22,8 @@
 
   /* ---------- texts and search from config.js ---------- */
   document.title = settings.title;
-  back.textContent = "‹  " + SPATIUM.written(settings.backText);
+  back.innerHTML = '<svg viewBox="0 0 10 18" aria-hidden="true"><path d="M8.6 1.4 1.4 9l7.2 7.6"/></svg>'; // drawn, because a "‹" is smaller and lower than letters
+  back.append(SPATIUM.written(settings.backText));
   const form = $("search");
   form.action = settings.searchUrl;
   form.q.placeholder = settings.searchText;

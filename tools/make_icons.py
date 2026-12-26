@@ -29,6 +29,10 @@ ICONS = {
 }
 
 
+# Moves a symbol to the middle of its box. "play" stays a little to the right: a triangle looks centred there.
+SHIFT = {"moon": (1.7, 1), "sound": (0.9, 0), "undo": (1, 0), "piece": (-1.1, -0.4), "find": (-0.8, -0.3), "folder": (0, -0.5), "mask": (0, 0.6)}
+
+
 def url(body, box="0 0 24 24"):
     return 'url("data:image/svg+xml,' + quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='{box}'>{body}</svg>", safe=" ='/:;,.()<>") .replace("<", "%3C").replace(">", "%3E") + '")'
 
@@ -60,7 +64,8 @@ def main():
     lines = ["/* Written by tools/make_icons.py. Change the symbols there, not here. */", ":root {"]
     for name, d in ICONS.items():
         both = "fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round'"
-        lines.append(f"  --line-{name}: {url(f'''<path {both} stroke-width='1.7' d='{d}'/>''')};")
+        move = f" transform='translate({SHIFT[name][0]} {SHIFT[name][1]})'" if name in SHIFT else ""
+        lines.append(f"  --line-{name}: {url(f'''<path {both} stroke-width='1.7'{move} d='{d}'/>''')};")
     lines.append(f"  --spatium-galaxy: {url(galaxy(), '0 0 200 200')};")
     lines.append(f"  --spatium-sky: {url(sky(), '0 0 420 420')};")
     lines.append("}")

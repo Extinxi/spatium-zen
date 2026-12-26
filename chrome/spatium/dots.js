@@ -375,8 +375,24 @@ SPATIUM.dotStage = function () {
       });
     } else {
       const lines = field ? [text] : linesOf(measure, text, w - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 2), from = style.textAlign === "center";
+      const arrow = el.querySelector?.(":scope > svg") ? size * 0.9 : 0; // the button "Back": its arrow is as tall as a capital letter
+      if (arrow) {
+        const m = measure.measureText(text[0]), tip = size * 0.4, high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, middle = tall / 2 + size * 0.03;
+        measure.textBaseline = "middle";
+        const c = measure.measureText(text[0]), y = middle + (c.actualBoundingBoxDescent - c.actualBoundingBoxAscent) / 2, thick = size * 0.1;
+        measure.textBaseline = "alphabetic";
+        const S = SPATIUM.beads(tip + 4, tall, gap, (pen) => {
+          Object.assign(pen, { lineWidth: thick, lineCap: "round", lineJoin: "round", strokeStyle: pen.fillStyle });
+          pen.beginPath();
+          pen.moveTo(2 + tip - thick / 2, y - high / 2 + thick / 2);
+          pen.lineTo(2 + thick / 2, y);
+          pen.lineTo(2 + tip - thick / 2, y + high / 2 - thick / 2);
+          pen.stroke();
+        });
+        for (let j = 0; j < S.length; j += 2) dots.push([(from ? -(measure.measureText(lines[0]).width - space + arrow) / 2 : left - w / 2) + S[j] - 2, S[j + 1] - tall / 2, 0]);
+      }
       lines.forEach((line, i) => {
-        const wide = measure.measureText(line).width - space, S = sample(line, wide + 4, tall), x = from ? -wide / 2 : left - w / 2, y = (i - lines.length / 2) * tall;
+        const wide = measure.measureText(line).width - space, S = sample(line, wide + 4, tall), x = from ? (arrow - wide) / 2 : left - w / 2 + arrow, y = (i - lines.length / 2) * tall;
         for (let j = 0; j < S.length; j += 2) dots.push([x + S[j] - 2, y + S[j + 1], 0]);
       });
     }
