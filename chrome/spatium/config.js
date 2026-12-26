@@ -10,6 +10,9 @@
  *   size        about 70 (small) to 125 (large)
  *   ring        true for a ring
  *   tilt        how much it leans, from about -0.5 to 0.5
+ *   symbol      what its dots gather into when you point at it: the d of an SVG path, drawn as a line in a box of
+ *               24 by 24. Add symbolFilled: true for a filled one. Without it you get the first letter of the name.
+ *               Only in the look "dots".
  *   satellites  small moons that only decorate: { distance, size, seconds } where distance and size
  *               are measured in planet radiuses and seconds is the time for one turn
  *
@@ -24,6 +27,7 @@ SPATIUM.settings = {
   backText: "Back", // button that closes a folder
   latinDate: false, // true: the date in Latin with Roman numerals
   searchUrl: "https://duckduckgo.com/", // any search engine that takes ?q=
+  searchInNewTab: true, // true: a search opens in a new tab and the start page stays. false: it opens in this one
   // extra settings sent with each search; these make DuckDuckGo black. Use {} for other engines.
   searchOptions: { kae: "d", k1: "-1", k7: "000000", kj: "000000", k8: "d4d4d8", k9: "ffffff", kaa: "8d8d8d" },
 };
@@ -32,7 +36,7 @@ SPATIUM.settings = {
 SPATIUM.folders = [
   {
     name: "Folder 1",
-    planet: { kind: "storm", size: 116, ring: true, tilt: 0.42, satellites: [{ distance: 2.75, size: 0.1, seconds: 34 }] },
+    planet: { symbol: "M4 5h16v14H4zM10 9l5 3-5 3z", kind: "storm", size: 116, ring: true, tilt: 0.42, satellites: [{ distance: 2.75, size: 0.1, seconds: 34 }] },
     // a folder with groups: click a moon to see its row of links
     groups: [
       {
@@ -48,7 +52,7 @@ SPATIUM.folders = [
   },
   {
     name: "Folder 2",
-    planet: { kind: "living", size: 104, satellites: [{ distance: 1.75, size: 0.17, seconds: 26 }] },
+    planet: { symbol: "M4 5h16v11h-8l-4 4v-4H4z", kind: "living", size: 104, satellites: [{ distance: 1.75, size: 0.17, seconds: 26 }] },
     // a folder with links only: each moon opens its link straight away
     links: [
       { name: "Link 1", url: "https://example.com/" },
@@ -57,7 +61,7 @@ SPATIUM.folders = [
   },
   {
     name: "Folder 3",
-    planet: { kind: "cloud", size: 80 },
+    planet: { symbol: "M4 5h13v14H4zM17 9h3v10h-3M7 9h7M7 12h7M7 15h4", kind: "cloud", size: 80 },
     links: [
       { name: "Link 1", url: "https://example.com/" },
       { name: "Link 2", url: "https://example.org/" },

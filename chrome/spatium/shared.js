@@ -12,17 +12,18 @@ SPATIUM.core = { x: 0, y: 0 };
 
 /* The path the folders follow around the clock, seen in perspective.
    ang = current angle, tilt = how much it leans, e = how strong the perspective is.
+   lift = how far you look down on it (1 is normal; the look "dots" leans with the pointer).
    start.js adds cx, cy, rx and ry once it has measured the window. */
-SPATIUM.orbit = { ang: 0.35, tilt: -0.05, e: 0.36, on: false };
+SPATIUM.orbit = { ang: 0.35, tilt: -0.05, e: 0.36, lift: 1, on: false };
 
 /* A point on that path. Gives [x, y, k]. k is how close the point is, so everything there is drawn
    k times as big. The dust in universe.js uses the same formula on the graphics card. */
 SPATIUM.onOrbit = function (angle) {
-  const { cx, cy, rx, ry, tilt, e } = SPATIUM.orbit;
+  const { cx, cy, rx, ry, tilt, e, lift } = SPATIUM.orbit;
   const depth = Math.sin(angle);
   const k = 1 / (1 - e * depth);
   const x = Math.cos(angle) * rx * k;
-  const y = depth * ry * k;
+  const y = depth * ry * lift * k;
   return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt), k];
 };
 

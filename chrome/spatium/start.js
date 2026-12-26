@@ -7,6 +7,9 @@
  *   home view     the folders circle the clock
  *   folder view   one large planet, with its groups and links as moons
  *
+ * The look "dots" uses the same places and clicks, but draws with dots.js. There the view leans a little with the
+ * pointer, and you can drag or scroll to turn everything around the clock.
+ *
  * The last part decides when things move: never while you are somewhere else, and not at all
  * when motion is turned off with the settings wheel.
  */
@@ -23,6 +26,13 @@
   const form = $("search");
   form.action = settings.searchUrl;
   form.q.placeholder = settings.searchText;
+  if (settings.searchInNewTab) { // the start page stays where it is, with an empty search bar
+    form.target = "_blank";
+    form.addEventListener("submit", (e) => {
+      if (!form.q.value.trim()) return e.preventDefault();
+      setTimeout(() => { form.q.value = ""; wake(); }, 50);
+    });
+  }
   for (const [name, value] of Object.entries(settings.searchOptions || {})) {
     form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
   }
@@ -47,6 +57,7 @@
     button.type = "button";
     button.className = "planet";
     button.setAttribute("aria-label", name);
+    if (!isMoon) button.dataset.folder = name;
     if (look.ring) {
       button.classList.add("ringed");
     }
@@ -64,6 +75,7 @@
         spin0: ((h >>> 4) % 628) / 100, // where its turn starts
         rate: TAU / (30 + ((h >>> 12) % 31)), // one turn takes 30 to 60 seconds
         a: 1, hot: 0, light: [0, 0, 1],
+        symbol: look.symbol, filled: look.symbolFilled, letter: name[0].toUpperCase(), // what the dots gather into
       },
     };
   }
@@ -83,21 +95,25 @@
      and on the left and right you see a different side of it. That is what makes rings open and close.
      The camera also sways a little, so slowly that you only notice that nothing looks flat. */
   function lookAt(side, depth) {
-    const down = 0.33 + 0.26 * depth + 0.05 * Math.sin(view.time * 0.11), around = 0.6 * side + 0.08 * Math.sin(view.time * 0.07);
+    const down = 0.33 + 0.26 * depth + 0.05 * Math.sin(view.time * 0.11) + 0.12 * view.lean[1], around = 0.6 * side + 0.08 * Math.sin(view.time * 0.07) - 0.22 * view.lean[0];
     return times(aroundX(down), aroundY(around));
   }
 
   /* How far below its planet a name must be, in pixels. Under a ring that is wide open it needs more room. */
   function nameGap(ringed, axis, side, depth, r) {
     if (!ringed) return 14;
-    const down = 0.33 + 0.26 * depth, z = Math.sin(axis) * Math.sin(0.6 * side);
+    const down = 0.33 + 0.26 * depth + (SPATIUM.dots ? 0.14 : 0), z = Math.sin(axis) * Math.sin(0.6 * side);
     const up = Math.cos(axis) * Math.cos(down) - z * Math.sin(down), towards = Math.cos(axis) * Math.sin(down) + z * Math.cos(down);
-    return 16 + Math.max(0, (2.3 * Math.abs(towards)) / Math.hypot(up, towards) - 1) * r;
+    return 16 + Math.max(0, ((SPATIUM.dots ? 2.42 : 2.3) * Math.abs(towards)) / Math.hypot(up, towards) - 1) * r;
   }
 
   /* Direction of the light at x,y. The light hangs in the scene, to the upper left and a little in front of
      the middle. So planets at the back are almost fully lit, and at the front you see part of their night side. */
   function lightAt(x, y, depth) {
+    if (SPATIUM.dots) { // here the clock is the sun, a little closer to you than the planets
+      const to = [(view.open ? target.x ?? orbit.cx : orbit.cx) - x - innerWidth * 0.12, y - orbit.cy + innerHeight * 0.16, innerHeight * (0.62 - 0.3 * depth)], far = Math.hypot(...to) || 1;
+      return to.map((n) => n / far);
+    }
     const wide = Math.max(innerWidth * 0.36, innerHeight * 0.3);
     const to = [innerWidth * 0.155 - x, y - innerHeight * 0.115, (0.9 - depth) * wide], far = Math.hypot(...to) || 1;
     return to.map((n) => n / far);
@@ -158,12 +174,13 @@
   const nearness = (k) => k ** 1.65;
 
   /* what every part needs to know about this frame */
-  const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, fly: 0, open: 0, moving: true, gliding: false, settling: true };
+  const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, fly: 0, open: 0, moving: true, gliding: false, settling: true,
+    mouse: { x: -999, y: -999, seen: -9 }, stir: 0, lean: [0, 0], hot: [0, 0, 0], calm: [0, 0, 1, 1], flyFrom: [0, 0], glide }; // these are for the look "dots"
   let paused = false, speed = 1, age = 0; // speed: 1 = the planets travel, 0 = they wait
   let sky = null, stage = null;
   if (SPATIUM.gl) {
-    sky = SPATIUM.universe();
-    stage = SPATIUM.planetStage();
+    sky = SPATIUM.dots ? SPATIUM.dotSky() : SPATIUM.universe();
+    stage = SPATIUM.dots ? SPATIUM.dotStage() : SPATIUM.planetStage();
   } else document.body.classList.add("nogl");
 
   const planets = folders.map((folder, i) => {
@@ -211,7 +228,8 @@
   function layout() {
     const W = innerWidth, H = innerHeight, key = [W, H, ui.offsetTop, ui.offsetHeight].join();
     if (key === fit.key) return fit.scale;
-    const e = orbit.e;
+    const e = orbit.e, leaning = [orbit.tilt, orbit.lift];
+    Object.assign(orbit, { tilt: -0.05, lift: 1 }); // measured from straight ahead
     const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; // boxes are [left, top, right, bottom]
     const blocks = ["clock", "date", "searchbox"].map((id) => {
       const el = $(id), w = id === "searchbox" ? el.offsetWidth : Math.min(el.scrollWidth, el.offsetWidth), y = ui.offsetTop + el.offsetTop;
@@ -222,6 +240,8 @@
     const labels = planets.map((p) => [p.label.offsetWidth / 2, p.label.offsetHeight, p.world.ring, p.world.axis]);
     const [x1, y1, x2, y2] = blocks[1]; // the date: the sky keeps dark behind it
     view.quiet = [W / 2, (y1 + y2) / 2, (x2 - x1) / 2 + 14, (y2 - y1) / 2 + 8];
+
+    view.calm = [W / 2, (blocks[0][1] + blocks[2][3]) / 2, Math.max(x2 - x1, blocks[2][2] - blocks[2][0]) / 2, (blocks[2][3] - blocks[0][1]) / 2];
 
     // the best-looking path: k = planet scale, rx = half the width, then the top and bottom of the path
     const k0 = Math.min(screenScale(), W / 1000, Math.sqrt(W * H) / 1250);
@@ -264,7 +284,7 @@
             const k = k0 * small, highest = 30 * k + 4, lowest = H - 105 * k;
             if (works(k, rx0 * wide, top0 + (highest - top0) * up, bottom0 + (lowest - bottom0) * down)) break search;
           }
-    Object.assign(orbit, best.path, { on: true });
+    Object.assign(orbit, best.path, { on: true, tilt: leaning[0], lift: leaning[1] });
     fit = { key, scale: best.k };
     return fit.scale;
   }
@@ -293,7 +313,9 @@
         css.setProperty("--tilt", Math.atan2(right, up).toFixed(3) + "rad");
         css.setProperty("--flat", (50 - 115 * Math.abs(towards)).toFixed(1) + "%");
       }
-      placeName(planet, 0.55 + 0.45 * depth);
+      placeName(planet, SPATIUM.dots ? Math.min(1, 0.72 + 0.4 * depth + planet.world.hot) : 0.55 + 0.45 * depth);
+      planet.name.hot = planet.world.hot;
+      if (planet.world.hot > 0.4) Object.assign(view.hotGoal, { x, y, on: 1 });
       worlds.push(planet.world);
       names.push(planet.name);
     });
@@ -320,7 +342,7 @@
 
   /* ---------- folder view ---------- */
   let open = false, big = null, bigMoons = [], target = {}, // target: the planet the camera flies to
-    moons = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1;
+    moons = [], linkWords = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1;
   hold(moonBox, (on) => { moonsPaused = on; wake(); });
 
   /* Opening a folder flies the camera to its planet. The planet moves to the middle and grows, and the others
@@ -346,6 +368,7 @@
     $("foldername").textContent = SPATIUM.written(folder.name);
 
     big = makePlanet(folder.name, false, folder.planet);
+    big.world.wide = true; // it may have as many dots as it needs
     big.world.spin0 = planets[i].world.spin0;
     big.world.map = planets[i].world.map; // it already has a map; a finer one follows
     big.world.clouds = planets[i].world.clouds;
@@ -353,6 +376,7 @@
     big.world.seen = 1;
     const { x, y, r } = planets[i].world, angle = orbit.ang + (i * TAU) / planets.length;
     target = { planet: planets[i], x, y, size: r * 2, from: [x, y], side: Math.cos(angle), depth: Math.sin(angle) };
+    landed = 0;
     bigMoons = satellites.filter((s) => s.planet === planets[i]).map((s) => ({ ...s, world: { ...s.world, most: 0 } }));
     big.button.tabIndex = -1;
     big.button.style.pointerEvents = "none";
@@ -379,17 +403,21 @@
   }
 
   function showLinks(links) {
+    stage?.forgetWords?.(linkWords);
     linkRow.replaceChildren(...links.map((link, n) => {
       const a = Object.assign(document.createElement("a"), { href: link.url, textContent: link.name });
       a.style.animationDelay = n * 0.04 + "s";
       return a;
     }));
+    linkWords = [...linkRow.children].map((element) => ({ element, still: true, a: 1 }));
   }
 
   function emptyFolder() {
     stage?.forget([big, ...moons].filter(Boolean), [giant, ...planets.map((p) => p.world), ...satellites.map((s) => s.world)]);
     moonBox.replaceChildren();
     linkRow.replaceChildren();
+    stage?.forgetWords?.(linkWords);
+    linkWords = [];
     moons = [];
     big = null;
     target = {};
@@ -418,6 +446,9 @@
     big.world.most = size / 2;
     place(big, mix(target.x, cx), mix(target.y, cy), mix(target.size, size), 5000);
     pose(big.world, mix(target.side, 0), mix(target.depth, 0.1), mix(0.9 + 0.2 * target.depth, 1.05));
+    // it shows its symbol when you arrive, and again when you point at it
+    if (view.fly === 1 && view.moving) landed += view.dt;
+    big.world.shown = open && choices.motion && ((view.fly > 0.55 && landed < 1.7) || (landed > 2.4 && Math.hypot(view.mouse.x - big.world.x, view.mouse.y - big.world.y) < big.world.r));
     worlds.push(big.world);
     for (const s of bigMoons) placeSatellite(s, big.world, worlds);
     moons.forEach((moon, i) => {
@@ -428,9 +459,83 @@
         depth > 0.5 ? 5010 + Math.round(depth * 10) : 4900 + Math.round(depth * 40)); // the large planet is at 5000
       pose(moon.world, Math.cos(angle), up, 0.7 + 0.4 * depth);
       placeName(moon, (0.7 + 0.3 * depth) * here, up < 0); // names of the moons at the back go above them
+      moon.name.hot = moon.world.hot;
       worlds.push(moon.world);
       names.push(moon.name);
     });
+  }
+
+  /* ---------- only in the look "dots" ---------- */
+  let landed = 0, push = 0, pull = null, dragged = false; // push: how fast you set everything turning
+  const words = SPATIUM.dots ? { clock: { element: $("clock"), still: true, apart: true, hot: 0.6 }, date: { element: $("date"), still: true }, field: { element: form.q, still: true }, title: { element: $("foldername"), still: true }, back: { element: back, still: true } } : null;
+
+  /* Follows the pointer: the view leans a little, dots give way, and the dust lights up around a planet you point at. */
+  function follow(flow) {
+    const m = view.mouse, here = flow > 0.5 && m.x > -1, x = here ? (m.x / innerWidth) * 2 - 1 : 0, y = here ? (m.y / innerHeight) * 2 - 1 : 0;
+    if (flow > 0.5 || !choices.motion) {
+      view.lean[0] = glide(view.lean[0], choices.motion ? x : 0, 0.7);
+      view.lean[1] = glide(view.lean[1], choices.motion ? y : 0, 0.7);
+    }
+    view.stir = glide(view.stir, here && choices.motion && performance.now() / 1000 - m.seen < 0.5 ? 1 : 0, 0.28);
+    orbit.tilt = -0.05 + 0.014 * view.lean[0];
+    orbit.lift = 1 + 0.035 * view.lean[1];
+    const goal = view.hotGoal || {};
+    view.hot = [goal.x ?? view.hot[0], goal.y ?? view.hot[1], glide(view.hot[2], goal.on ? 1 : 0, 0.25)];
+    view.hotGoal = {};
+    view.flyFrom = target.from ? [target.x ?? target.from[0], target.y ?? target.from[1]] : [orbit.cx, orbit.cy];
+    if (!pull) push = glide(push, 0, 0.7);
+  }
+  function placeWords() {
+    const home = Math.max(0, 1 - view.open * 2), folder = Math.max(0, view.open * 2 - 1), field = words.field, busy = form.q.scrollWidth > form.q.clientWidth + 1;
+    words.clock.a = home;
+    words.date.a = home * 0.9;
+    field.a = busy ? 0 : home * (form.q.value ? 1 : 0.65); // a very long search is shown as normal text
+    form.q.classList.toggle("long", busy);
+    words.title.a = words.back.a = folder;
+    if (words.back.a) words.back.a = back.matches(":hover,:focus-visible") ? 1 : 0.7 * folder;
+    for (const w of linkWords) {
+      w.a = folder * 0.95;
+      w.hot = glide(w.hot || 0, w.element.matches(":hover,:focus-visible") ? 1 : 0, 0.08);
+    }
+    return [...Object.values(words).filter((w) => w.element.textContent || w === field), ...linkWords];
+  }
+  if (SPATIUM.dots) {
+    const turn = (dx) => { // things at the front follow your hand
+      const by = -dx / (open ? innerWidth * 0.3 : orbit.rx * 1.5);
+      open ? (moonAngle += by) : (orbit.ang += by);
+      return by;
+    };
+    addEventListener("pointermove", (e) => {
+      Object.assign(view.mouse, { x: e.clientX, y: e.clientY, seen: performance.now() / 1000 });
+      if (!pull) return;
+      const dx = e.clientX - pull.x, dt = Math.max(0.008, (e.timeStamp - pull.t) / 1000);
+      if (!dragged && Math.abs(e.clientX - pull.from) < 6) return;
+      dragged = true;
+      push = push * 0.6 + (turn(dx) / dt) * 0.4;
+      Object.assign(pull, { x: e.clientX, t: e.timeStamp });
+      wake();
+    });
+    addEventListener("pointerdown", (e) => {
+      dragged = false;
+      if (e.button || e.target.closest?.("button, a, input, label, #settings")) return;
+      pull = { x: e.clientX, from: e.clientX, t: e.timeStamp };
+      push = 0;
+      document.documentElement.classList.add("pulling");
+    });
+    for (const type of ["pointerup", "pointercancel", "blur"]) addEventListener(type, (e) => {
+      if (pull && e.timeStamp - pull.t > 90) push = 0; // you held still before letting go
+      pull = null;
+      document.documentElement.classList.remove("pulling");
+    });
+    addEventListener("click", (e) => { if (dragged) { dragged = false; e.stopPropagation(); } }, true); // a drag is not a click
+    addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.target.closest?.("#settings")) return;
+      push = Math.max(-2.2, Math.min(2.2, push + (e.deltaY || e.deltaX) * (e.deltaMode ? 0.02 : 0.0009)));
+      wake();
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => Object.assign(view.mouse, { x: -999, y: -999 }));
+    form.q.addEventListener("input", () => wake());
+    document.fonts?.ready.then(() => { view.key = ""; for (const p of planets) p.name.window = ""; for (const w of Object.values(words)) w.window = ""; fit.key = ""; wake(); });
   }
 
   /* ---------- one frame ---------- */
@@ -445,12 +550,13 @@
 
     if (!moving && choices.motion) view.flow = 0; // you left: stop at once
     // turning motion off, or pointing at a planet, lets things glide to a stop
+    if (SPATIUM.dots) follow(view.flow ?? 0);
     const flow = (view.flow = glide(view.flow ?? (moving ? 1 : 0), moving ? 1 : 0, 0.18));
     speed = glide(speed, paused ? 0 : 1, 0.18);
     moonSpeed = glide(moonSpeed, moonsPaused ? 0 : 1, 0.18);
     view.time += view.dt * flow;
-    orbit.ang += ((view.dt * TAU) / 200) * flow * speed; // once around the clock in 200 seconds
-    moonAngle += ((view.dt * TAU) / 90) * flow * moonSpeed;
+    orbit.ang += ((view.dt * TAU) / 200) * flow * speed + (open || pull ? 0 : push * view.dt); // once around the clock in 200 seconds
+    moonAngle += ((view.dt * TAU) / 90) * flow * moonSpeed + (open && !pull ? push * view.dt : 0);
     // the flight to a folder takes 0.9 seconds: it starts gently and lands gently
     const step = choices.motion ? view.dt / 0.9 : 1;
     view.fly = open ? Math.min(1, view.fly + step) : Math.max(0, view.fly - step);
@@ -459,19 +565,19 @@
     if (big && !open && !view.fly) emptyFolder(); // the camera is back
 
     const worlds = [], names = [];
-    placeGiant();
+    if (!SPATIUM.dots) placeGiant();
     if (view.open < 1) placeHome(worlds, names);
     if (big && view.open > 0) placeFolder(worlds, names);
     if (!gl) return !view.gliding;
 
     const w = Math.round(view.W * ratio), h = Math.round(view.H * ratio);
     if (gl.canvas.width !== w || gl.canvas.height !== h) Object.assign(gl.canvas, { width: w, height: h });
-    const ready = stage.prepare([...worlds, giant], view); // this draws on maps, so before the screen is cleared
+    const ready = stage.prepare(SPATIUM.dots ? worlds : [...worlds, giant], view); // this draws on maps, so before the screen is cleared
     gl.viewport(0, 0, w, h);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(...(stage.back || [0, 0, 0]), 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const skyDone = sky.draw(view, () => stage.show([giant], view));
-    const shown = stage.show(worlds, view) && stage.showNames(names, view);
+    const shown = stage.show(worlds, view) && stage.showNames(words ? [...names, ...placeWords()] : names, view);
     return ready && skyDone && shown && !view.gliding;
   }
 

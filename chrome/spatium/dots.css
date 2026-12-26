@@ -1,14 +1,32 @@
-/* dots.css: the letters and boxes of the look "dots". Everything here only counts when it is chosen in config.js. */
+/* dots.css: the letters and boxes of the look "dots". Everything here only counts when it is chosen in config.js.
+   dots.js draws the words themselves as dots, in the same place and size as the page has them. That is why they are
+   see-through here (.lettersofdots). A screen reader still finds them as normal text. */
 @font-face { font-family: "Instrument Sans"; font-weight: 400 600; font-display: block; src: url("instrument-sans.woff2") format("woff2"); }
 .dots { --dim: #b3b7c1; --line: #ffffff24; }
-.dots body { font-family: "Instrument Sans", "Segoe UI", sans-serif; background: #050506; }
-.dots #clock { font-weight: 400; font-size: min(9vw, max(104px, 10.5vh)); letter-spacing: -0.02em; padding-left: 0; color: #f2f2f0; text-shadow: none; }
-.dots #date { font-weight: 400; font-size: clamp(15px, 1.5vh, 19px); letter-spacing: 0; padding-left: 0; text-transform: none; }
-.dots #searchbox input, .dots input:focus { border-radius: 14px; background: #0c0c0fb8; box-shadow: none; letter-spacing: 0; }
-.dots #searchbox input:focus { border-color: #ffffff59; }
-.dots input::placeholder { letter-spacing: 0; text-transform: none; font-size: inherit; }
-.dots .planet .label { font-weight: 500; font-size: clamp(14px, 1.35vh, 17px); letter-spacing: 0; padding-left: 0; }
-.dots #title h1 { font-weight: 400; font-size: clamp(30px, 4.4vh, 52px); letter-spacing: -0.01em; padding-left: 0; text-shadow: none; }
-.dots #back { font-weight: 400; font-size: 15px; letter-spacing: 0; border-radius: 10px; }
-.dots #links a { letter-spacing: 0; border-radius: 10px; }
-.dots #links a:hover, .dots #links a:focus-visible { box-shadow: none; }
+.dots body { font-family: "Instrument Sans", "Segoe UI", sans-serif; background: #050506; user-select: none; }
+.pulling, .pulling * { cursor: grabbing !important; }
+.dots #clock { font-weight: 500; font-size: min(11vw, max(120px, 13.5vh)); letter-spacing: 0; padding-left: 0; color: #f2f2f0; text-shadow: none; }
+.dots #date { font-weight: 500; font-size: clamp(18px, 2vh, 26px); letter-spacing: 0.02em; padding-left: 0; text-transform: none; }
+.dots #searchbox input { font-weight: 500; font-size: clamp(18px, 1.9vh, 24px); letter-spacing: 0.02em; border-radius: 14px; background: #ffffff08; box-shadow: none; transition: border-color .25s; }
+.dots #searchbox input:hover { border-color: #ffffff45; }
+.dots #searchbox input:focus { border-color: #ffffff59; background: #ffffff0a; }
+.dots input::placeholder { letter-spacing: 0.02em; text-transform: none; font-size: inherit; }
+.dots .planet .label { font-weight: 500; font-size: clamp(17px, 1.75vh, 22px); letter-spacing: 0.02em; padding-left: 0; line-height: 1.3; }
+.dots #title h1 { font-weight: 500; font-size: clamp(46px, 7vh, 84px); letter-spacing: 0; padding-left: 0; text-shadow: none; line-height: 1.15; }
+.dots #back { font-weight: 500; font-size: clamp(17px, 1.7vh, 21px); letter-spacing: 0.02em; border-radius: 10px; }
+.dots #links a { font-weight: 500; font-size: clamp(17px, 1.75vh, 22px); letter-spacing: 0.02em; border-radius: 10px; background: #ffffff08; }
+.dots #links a:hover, .dots #links a:focus-visible { box-shadow: none; background: #ffffff14; border-color: #ffffff70; }
+.dots #settings { background: #0c0c0f; }
+
+.lettersofdots body:not(.nogl) :is(#clock, #date, #title h1, #back, #links a) { color: transparent; }
+.lettersofdots body:not(.nogl) #searchbox input:not(.long) { color: transparent; }
+.lettersofdots body:not(.nogl) #searchbox input:not(.long)::placeholder { color: transparent; }
+.lettersofdots body:not(.nogl) :is(#clock, #date, #searchbox, #links a) { animation: none; }
+.lettersofdots body.open:not(.nogl) #ui { transform: none; }
+.dots:not(.lettersofdots) body:not(.nogl) .planet .label { visibility: visible; }
+
+@media (max-width: 1000px) {
+  .dots #clock { font-size: min(15vw, 128px); }
+  .dots #date { font-size: 16px; max-width: 70vw; }
+  .dots .planet .label { font-size: 15px; }
+}
