@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 (26 December 2026)
+
+The look **Spatium for Zen** is now dots all the way: the start page and the browser window around it.
+
+The start page:
+
+- The clock, the date, the names and the search bar are written in dots. The clock's dots walk to the next number
+- Planets have many more dots, closer together. Point at one and its dots gather into a symbol, ring included. Set your own with `symbol` in `config.js`; without one you get the first letter
+- Your pointer leaves a path through the dots, which closes again behind it
+- Drag or scroll to send the planets around
+- One galaxy lies around the clock, in the same plane as the planets, and there are far fewer background stars
+- A search opens in a new tab. Turn that off with `searchInNewTab: false`
+- `language` sets the language of the date
+- The dark giant planet in the corner is only in Classic now
+
+The browser window:
+
+- 49 new symbols made of dots, in the toolbar, the menus and the sidebar
+- Menus, tabs, buttons and the address bar light up with a field of dots when you point at them, and separators are rows of dots
+- A small galaxy turns slowly at the bottom of the sidebar. It stands still if your system asks for less movement
+- The theme is now four files. `userChrome.css` loads the other three, so delete the line for `spatium-browser.css` to go back to the plain window
+- `install.py --remove` takes the new files out again
+
+Your own `config.js` keeps working.
+
 ## 1.3.0 (26 December 2026)
 
 A second look for the start page, **Spatium for Zen**: planets made of dots, and calm letters.

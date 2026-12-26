@@ -6,7 +6,7 @@
 
 **One small program per kind of planet.** A single program for all nine kinds took far too long to prepare on Windows, where the browser first translates it for the graphics driver. Now each kind is prepared in the background, and only the kinds that are on the page.
 
-**Nothing follows the mouse.** An earlier version moved the universe with the mouse. It was distracting on a page you see many times a day. The life comes from the scene instead: turning planets, a galaxy, drifting stars and shooting stars.
+**The scene doesn't lean after the mouse.** In the look "dots" the pointer leaves a path through the dots, and nothing else moves with it. An earlier version moved the universe with the mouse. It was distracting on a page you see many times a day. The life comes from the scene instead: turning planets, a galaxy, drifting stars and shooting stars.
 
 **No haze and no glow.** A version with glowing gas looked richer, but it was smoky and made the names harder to read. The first release also had a glowing galaxy core and a slow comet. Both drew the eye to a blurry spot, so they are gone. Now the sky is crisp stars on black.
 

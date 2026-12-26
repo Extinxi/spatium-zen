@@ -4,14 +4,17 @@
 
 | File | What it does |
 | --- | --- |
-| `chrome/userChrome.css` | The browser window: sidebar, tabs, address bar, menus, split view, settings window |
+| `chrome/userChrome.css` | Loads the three files below, in that order. The last one wins |
+| `chrome/spatium-theme.css` | The browser window in black: sidebar, tabs, address bar, menus, split view, settings window |
+| `chrome/spatium-icons.css` | The symbols made of dots and the small galaxy, as variables. Made by `tools/make_icons.py`, so don't edit it by hand |
+| `chrome/spatium-browser.css` | Uses those symbols, and draws the fields of dots in menus, tabs and buttons |
 | `chrome/userContent.css` | Pages inside the browser: built-in pages and a few websites |
 | `chrome/spatium/config.js` | Your folders, links and texts |
 | `chrome/spatium/index.html`, `style.css` | The start page and the look of everything that isn't drawn |
 | `chrome/spatium/shared.js` | The canvas, the path the planets follow, and the saved settings |
 | `chrome/spatium/universe.js` | The sky |
 | `chrome/spatium/planets.js` | Makes a map of each planet's ground, and draws the planets and their names |
-| `chrome/spatium/dots.js`, `dots.css` | The look "dots": planets made of dots, and its letters |
+| `chrome/spatium/dots.js`, `dots.css` | The look "dots": the planets, the galaxy, the letters and the path behind the pointer |
 | `chrome/spatium/start.js` | Clicks, folders, layout, the camera and the light, movement and the settings wheel |
 | `chrome/spatium/clock.js` | Clock and date |
 | `install.py` | Copies the files into your profile, and takes them out again |
@@ -26,12 +29,26 @@ Zen's interface is itself a page with styles, and it keeps its colours in variab
 Some parts need more than that:
 
 - **The bar above split pages.** Zen samples a colour from the web page and writes it straight onto the bar, so it turned white over YouTube. Rules marked `!important` in your own style file win over that.
-- **Parts painted with the accent colour.** The accent colour here is white. Zen puts white text on some accent-coloured parts, which gave white boxes with invisible text. Section 18 of `userChrome.css` makes those black.
+- **Parts painted with the accent colour.** The accent colour here is white. Zen puts white text on some accent-coloured parts, which gave white boxes with invisible text. Section 18 of `spatium-theme.css` makes those black.
 - **Gmail.** The page is inverted, so white becomes black, and its colours are turned back halfway around the colour wheel so that red stays red. Pictures are inverted a second time and look normal again.
+
+### Symbols and menus
+
+`tools/make_icons.py` draws each symbol twice: as a row of dots and as a thin line. A button shows the dots, and the line when you point at it. Every symbol is a small picture inside the style file, so nothing is loaded from anywhere. The field of dots in a menu row or a tab is one repeated gradient, which costs next to nothing.
 
 ## The start page
 
 Everything you see in space is drawn by the graphics card on one canvas. On top of it are normal HTML elements: the clock, the search bar, the settings wheel, and one invisible button per planet. The button carries the click and the keyboard focus, so the page works without a mouse and with a screen reader.
+
+### The look "dots"
+
+`dots.js` draws everything as loose points on the graphics card:
+
+- **Planets.** Up to 30,000 points on a ball, in an order where the first hundred, thousand or ten thousand are always spread evenly. A planet gets as many as its size needs, and more appear as you fly closer. When you point at it, each point moves to a place in the folder's symbol, and so do the points of the ring.
+- **Letters.** The page writes a word where nobody sees it, measures how deep each spot lies inside a stroke, and puts dots there, deepest first and never closer than a set distance. The real text stays in the page, see-through, so screen readers and the keyboard work as before.
+- **The path behind the pointer.** The page remembers the last 16 places of the pointer and how old they are. Each pushes the dots to its sides, less and less, for a second and a half.
+
+The rest of this chapter is about Classic, except the path, the layout and when it stops, which both looks share.
 
 ### The sky
 
@@ -53,7 +70,7 @@ You look down on the scene from a little above. `lookAt()` in `start.js` works o
 - Close by you look down on a planet, so its ring is wide open. Far away you see it from the side, and the ring is a thin line.
 - On the left you see a different side of a planet than on the right.
 - A planet at the front is about three and a half times as large as the same planet at the back.
-- The camera sways very slightly by itself. It never follows the mouse.
+- The camera sways very slightly by itself. In both looks it never follows the mouse. In the look "dots" you can drag or scroll to turn the path.
 - When you open a folder, the camera flies to that planet. The others slide past, the closest ones fastest.
 
 One giant planet in the lower corner is not a folder. It is there to give the others their size.
@@ -104,6 +121,6 @@ Zen and Firefox rename variables now and then. When something turns grey, white 
 
 1. Open the Browser Toolbox (Ctrl+Shift+Alt+I) and point at the part. You may have to turn on browser debugging in the developer tools' settings first.
 2. See which `--zen-` or `--` variable gives the colour.
-3. Search for the old name in `userChrome.css` and change it. The variables are defined in `src/zen/common/styles` in [Zen's source](https://github.com/zen-browser/desktop).
+3. Search for the old name in the `spatium-*.css` files and change it. The variables are defined in `src/zen/common/styles` in [Zen's source](https://github.com/zen-browser/desktop).
 
 `python tests/check_zen.py /path/to/zen colours` finds most of these by itself.
