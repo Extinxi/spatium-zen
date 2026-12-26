@@ -222,3 +222,10 @@
     ytd-guide-entry-renderer #newness-dot { position: absolute !important; top: 6px; right: 4px; margin: 0 !important; }
   }
 }
+
+/* ---------- Letters of the start page on Zen's own pages (settings, add-ons, ...) ---------- */
+@font-face { font-family: "Instrument Sans"; font-weight: 400 600; src: url("spatium/instrument-sans.woff2") format("woff2"); }
+@-moz-document url-prefix("about:") {
+  :root, body { font-family: "Instrument Sans", "Segoe UI", sans-serif !important; }
+  hr { border: 0 !important; height: 2px !important; background: radial-gradient(circle, #ffffff66 0.75px, transparent 1.15px) 0 0 / 5px 2px repeat-x !important; }
+}

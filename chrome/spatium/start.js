@@ -7,8 +7,8 @@
  *   home view     the folders circle the clock
  *   folder view   one large planet, with its groups and links as moons
  *
- * The look "dots" uses the same places and clicks, but draws with dots.js. There the view leans a little with the
- * pointer, and you can drag or scroll to turn everything around the clock.
+ * The look "dots" uses the same places and clicks, but draws with dots.js. There your
+ * pointer leaves a path through the dots, and you can drag or scroll to turn everything around the clock.
  *
  * The last part decides when things move: never while you are somewhere else, and not at all
  * when motion is turned off with the settings wheel.
@@ -95,14 +95,14 @@
      and on the left and right you see a different side of it. That is what makes rings open and close.
      The camera also sways a little, so slowly that you only notice that nothing looks flat. */
   function lookAt(side, depth) {
-    const down = 0.33 + 0.26 * depth + 0.05 * Math.sin(view.time * 0.11) + 0.12 * view.lean[1], around = 0.6 * side + 0.08 * Math.sin(view.time * 0.07) - 0.22 * view.lean[0];
+    const down = 0.33 + 0.26 * depth + 0.05 * Math.sin(view.time * 0.11), around = 0.6 * side + 0.08 * Math.sin(view.time * 0.07);
     return times(aroundX(down), aroundY(around));
   }
 
   /* How far below its planet a name must be, in pixels. Under a ring that is wide open it needs more room. */
   function nameGap(ringed, axis, side, depth, r) {
     if (!ringed) return 14;
-    const down = 0.33 + 0.26 * depth + (SPATIUM.dots ? 0.14 : 0), z = Math.sin(axis) * Math.sin(0.6 * side);
+    const down = 0.33 + 0.26 * depth + (SPATIUM.dots ? 0.05 : 0), z = Math.sin(axis) * Math.sin(0.6 * side);
     const up = Math.cos(axis) * Math.cos(down) - z * Math.sin(down), towards = Math.cos(axis) * Math.sin(down) + z * Math.cos(down);
     return 16 + Math.max(0, ((SPATIUM.dots ? 2.42 : 2.3) * Math.abs(towards)) / Math.hypot(up, towards) - 1) * r;
   }
@@ -175,7 +175,7 @@
 
   /* what every part needs to know about this frame */
   const view = { W: 0, H: 0, ratio: 1, key: "", quiet: [0, 0, 1, 1], time: 60, dt: 0, fly: 0, open: 0, moving: true, gliding: false, settling: true,
-    mouse: { x: -999, y: -999, seen: -9 }, stir: 0, lean: [0, 0], hot: [0, 0, 0], calm: [0, 0, 1, 1], flyFrom: [0, 0], glide }; // these are for the look "dots"
+    mouse: { x: -999, y: -999, seen: -9 }, wake: new Float32Array(48), hot: [0, 0, 0], calm: [0, 0, 1, 1], flyFrom: [0, 0], glide }; // these are for the look "dots"
   let paused = false, speed = 1, age = 0; // speed: 1 = the planets travel, 0 = they wait
   let sky = null, stage = null;
   if (SPATIUM.gl) {
@@ -228,8 +228,7 @@
   function layout() {
     const W = innerWidth, H = innerHeight, key = [W, H, ui.offsetTop, ui.offsetHeight].join();
     if (key === fit.key) return fit.scale;
-    const e = orbit.e, leaning = [orbit.tilt, orbit.lift];
-    Object.assign(orbit, { tilt: -0.05, lift: 1 }); // measured from straight ahead
+    const e = orbit.e;
     const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; // boxes are [left, top, right, bottom]
     const blocks = ["clock", "date", "searchbox"].map((id) => {
       const el = $(id), w = id === "searchbox" ? el.offsetWidth : Math.min(el.scrollWidth, el.offsetWidth), y = ui.offsetTop + el.offsetTop;
@@ -284,7 +283,7 @@
             const k = k0 * small, highest = 30 * k + 4, lowest = H - 105 * k;
             if (works(k, rx0 * wide, top0 + (highest - top0) * up, bottom0 + (lowest - bottom0) * down)) break search;
           }
-    Object.assign(orbit, best.path, { on: true, tilt: leaning[0], lift: leaning[1] });
+    Object.assign(orbit, best.path, { on: true });
     fit = { key, scale: best.k };
     return fit.scale;
   }
@@ -469,16 +468,18 @@
   let landed = 0, push = 0, pull = null, dragged = false; // push: how fast you set everything turning
   const words = SPATIUM.dots ? { clock: { element: $("clock"), still: true, apart: true, hot: 0.6 }, date: { element: $("date"), still: true }, field: { element: form.q, still: true }, title: { element: $("foldername"), still: true }, back: { element: back, still: true } } : null;
 
-  /* Follows the pointer: the view leans a little, dots give way, and the dust lights up around a planet you point at. */
+  /* The path your pointer leaves through the dots, which closes again, and the dust that lights up around a planet you point at. */
+  const WAKE = 1.5; // seconds until it is closed
+  let trail = [];
   function follow(flow) {
-    const m = view.mouse, here = flow > 0.5 && m.x > -1, x = here ? (m.x / innerWidth) * 2 - 1 : 0, y = here ? (m.y / innerHeight) * 2 - 1 : 0;
-    if (flow > 0.5 || !choices.motion) {
-      view.lean[0] = glide(view.lean[0], choices.motion ? x : 0, 0.7);
-      view.lean[1] = glide(view.lean[1], choices.motion ? y : 0, 0.7);
+    const m = view.mouse, now = performance.now() / 1000, last = trail[0];
+    if (flow < 0.5 || !choices.motion) trail = [];
+    else if (m.x > -1 && (!last || Math.hypot(m.x - last.x, m.y - last.y) > 14 + innerHeight * 0.013)) trail.unshift({ x: m.x, y: m.y, from: now });
+    trail = trail.filter((t) => now - t.from < WAKE).slice(0, 16);
+    for (let i = 0; i < 16; i++) {
+      const t = trail[i], age = t ? (now - t.from) / WAKE : 1, end = 1 - Math.max(0, i - 11) / 5; // the oldest ones fade out before they are dropped
+      view.wake.set(t ? [t.x, t.y, Math.min(1, age * 14) * (1 - age) ** 2 * end] : [-9999, -9999, 0], i * 3);
     }
-    view.stir = glide(view.stir, here && choices.motion && performance.now() / 1000 - m.seen < 0.5 ? 1 : 0, 0.28);
-    orbit.tilt = -0.05 + 0.014 * view.lean[0];
-    orbit.lift = 1 + 0.035 * view.lean[1];
     const goal = view.hotGoal || {};
     view.hot = [goal.x ?? view.hot[0], goal.y ?? view.hot[1], glide(view.hot[2], goal.on ? 1 : 0, 0.25)];
     view.hotGoal = {};

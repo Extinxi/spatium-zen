@@ -1,6 +1,6 @@
 /**
  * clock.js: the clock and the date under it.
- * The date is in your own language, or in Latin with Roman numerals if latinDate is true in config.js.
+ * The date is in your own language, in the one you set with language in config.js, or in Latin with Roman numerals if latinDate is true in config.js.
  */
 (function () {
   const c = document.getElementById("clock"),
@@ -51,7 +51,7 @@
     const d = new Date();
     c.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     if (!LATIN) {
-      dt.textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      dt.textContent = d.toLocaleDateString(SPATIUM.settings.language || undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       return;
     }
     dt.textContent =

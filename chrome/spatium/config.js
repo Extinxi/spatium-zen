@@ -25,6 +25,7 @@ SPATIUM.settings = {
   title: "New tab", // name of the tab
   searchText: "Search", // grey text in the search bar
   backText: "Back", // button that closes a folder
+  language: "", // language of the date, such as "en-GB". Empty: the language of your browser
   latinDate: false, // true: the date in Latin with Roman numerals
   searchUrl: "https://duckduckgo.com/", // any search engine that takes ?q=
   searchInNewTab: true, // true: a search opens in a new tab and the start page stays. false: it opens in this one

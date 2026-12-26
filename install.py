@@ -20,6 +20,7 @@ SOURCE = Path(__file__).resolve().parent / "chrome"
 BACKUP = ".before-spatium"
 KEEP = Path("spatium/config.js")  # belongs to the user once it exists
 MARK = "// Spatium: lets Zen read the chrome folder"
+EXTRA = ("spatium-theme.css", "spatium-icons.css", "spatium-browser.css")  # loaded by userChrome.css
 PREF = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
 
 
@@ -94,6 +95,10 @@ def remove(profile):
         if backup.exists() and not target.exists():
             backup.rename(target)
             print(f"  put your old {name} back")
+    for name in EXTRA:
+        if (chrome / name).is_file():
+            (chrome / name).unlink()
+            print(f"  removed {name}")
     page = chrome / "spatium"
     if page.is_dir():
         if (page / "config.js").exists():

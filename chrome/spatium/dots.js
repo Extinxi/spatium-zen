@@ -2,11 +2,11 @@
  * dots.js: the look "dots", called Spatium for Zen. Everything you see is made of loose dots, also the letters.
  *
  * It takes the place of two files that belong to Classic, and is used by start.js in the same way:
- *   SPATIUM.dotSky    instead of universe.js   a galaxy around the clock, a few far galaxies and very few stars
+ *   SPATIUM.dotSky    instead of universe.js   one galaxy around the clock and very few stars
  *   SPATIUM.dotStage  instead of planets.js    the planets, and every word on the page
  *
  * A planet is a ball of up to 30,000 dots, each with its own place. Point at it and the dots gather into the
- * folder's symbol, or into the first letter of its name. Dots also give way to the pointer.
+ * folder's symbol, or into the first letter of its name. Your pointer leaves a path through them.
  * Where a dot belongs is decided once. After that the graphics card works out where it is from the time alone.
  *
  * You choose the look with style in config.js. Without it you get "classic". Boxes and sizes are in dots.css.
@@ -24,11 +24,16 @@ SPATIUM.written = (text) => (SPATIUM.dots ? text : text.toUpperCase());
    a half pixels are drawn at that size and dimmed instead, otherwise they flicker while they move. */
 SPATIUM.dotStart = `
   attribute vec4 aP; attribute vec3 aTo;
-  uniform vec2 uWindow; uniform float uRatio, uTime; uniform vec3 uPointer; varying float vLight, vSoft;
+  uniform vec2 uWindow; uniform float uRatio, uTime; uniform vec3 uWake[16]; varying float vLight, vSoft;
   const float PI = 3.14159265;
   void show(vec2 p, float size, float light, float give) {
-    vec2 d = p - uPointer.xy; float wide = 34. + uWindow.y * .045, near = exp(-dot(d, d) / (wide * wide)) * uPointer.z;
-    p += d * near * give; light *= 1. + near * .8;
+    // your pointer leaves a path: each point of it (place, and how fresh it is) pushes the dots to its sides
+    float wide = 20. + uWindow.y * .018, most = 0.; vec2 aside = vec2(0.);
+    for (int i = 0; i < 16; i++) {
+      vec2 d = p - uWake[i].xy; float far = dot(d, d) / (wide * wide), near = uWake[i].z * exp(-far * .9);
+      aside += d * near; most = max(most, uWake[i].z * exp(-(sqrt(far) - 1.25) * (sqrt(far) - 1.25) * 3.5));
+    }
+    float push = length(aside); p += push > .01 ? aside / push * min(push, wide * 1.15) * give : vec2(0.); light *= 1. + most * 1.5 * give;
     float drawn = clamp(size, 1.6, 9.); vLight = min(1., light * min(1., size * size / (drawn * drawn))); vSoft = 1. - min(.75, 1.5 / drawn);
     if (vLight < .012) { gl_Position = vec4(9., 9., 0., 1.); gl_PointSize = 1.; return; }
     gl_PointSize = drawn + .6; gl_Position = vec4(p.x / uWindow.x * 2. - 1., 1. - p.y / uWindow.y * 2., 0., 1.);
@@ -76,7 +81,7 @@ SPATIUM.dotTools = function () {
     gl.uniform2f(p.u.uWindow, view.W, view.H);
     gl.uniform1f(p.u.uRatio, view.ratio);
     gl.uniform1f(p.u.uTime, view.time);
-    gl.uniform3f(p.u.uPointer, view.mouse.x, view.mouse.y, view.stir);
+    gl.uniform3fv(p.u["uWake[0]"], view.wake);
     return p;
   };
   return { program, buffer, use, begin };
@@ -92,13 +97,13 @@ SPATIUM.dotSky = function () {
     return { count: n, buffer: buffer(a) };
   };
 
-  /* few and small on purpose: place, how bright, and how close (close ones follow the camera more) */
+  /* few and small on purpose: place, how bright, and how close */
   const stars = list(110, () => [random(), random(), random(), random()]);
-  const starProgram = program(`uniform vec2 uLean; uniform float uOpen;
+  const starProgram = program(`uniform float uOpen;
     void main() {
-      vec2 at = fract(aP.xy + vec2(uTime * .00012 * (1. + aP.w), 0.)), p = (at * 1.1 - .05) * uWindow - uLean * (2. + 7. * aP.w);
+      vec2 at = fract(aP.xy + vec2(uTime * .00012 * (1. + aP.w), 0.)), p = (at * 1.1 - .05) * uWindow;
       p = uWindow * .5 + (p - uWindow * .5) * (1. + uOpen * (.1 + .3 * aP.w));
-      show(p, (.8 + 1.3 * aP.z * aP.z) * uRatio, (.16 + .6 * aP.z * aP.z * aP.z) * (.8 + .2 * sin(uTime * .7 + aP.w * 90.)) * (1. - .4 * uOpen), .35);
+      show(p, (.8 + 1.3 * aP.z * aP.z) * uRatio, (.16 + .6 * aP.z * aP.z * aP.z) * (.8 + .2 * sin(uTime * .7 + aP.w * 90.)) * (1. - .4 * uOpen), 1.);
     }`);
 
   /* The galaxy the planets travel in: two arms of dust in the plane of their path. x = angle, y = distance from
@@ -108,7 +113,7 @@ SPATIUM.dotSky = function () {
     return [i % 9 ? arm + (random() + random() + random() - 1.5) * 0.62 : random() * TAU, r, (random() + random() - 1) * 0.05 * (0.6 + r), random()];
   });
   const path = list(1100, (i) => [(i / 1100) * TAU, 1 + (random() - 0.5) * 0.004, 0, 0.3 + random() * 0.4]);
-  const dustProgram = program(`uniform vec4 uPath, uQuiet; uniform vec3 uOrbit, uHot; uniform float uOpen, uLine; uniform vec2 uLean, uFly;
+  const dustProgram = program(`uniform vec4 uPath, uQuiet; uniform vec3 uOrbit, uHot; uniform float uOpen, uLine; uniform vec2 uFly;
     void main() {
       float r = aP.y + .012 * sin(uTime * .35 + aP.w * 60.), a = aP.x + uOrbit.x + .05 * sin(uTime * .21 / r + aP.w * 40.);
       float depth = sin(a) * r, k = 1. / max(.16, 1. - uOrbit.z * depth);
@@ -120,21 +125,18 @@ SPATIUM.dotSky = function () {
       float edge = smoothstep(1.4, 1.02, r) * smoothstep(.32, .6, r), light = mix((.14 + .62 * aP.w * aP.w * aP.w) * edge, .4, uLine);
       light *= mix(1., .1, smoothstep(1.05, 1.75, k) * (1. - uLine));   // close to you the dust is so spread out that it would look like random stars
       light *= mix(.05, 1., smoothstep(.8, 1.7, length((p - uQuiet.xy) / uQuiet.zw)));   // hardly any dust behind the clock
-      show(p, mix((.8 + .8 * aP.w) * min(k, 1.25), 1.2, uLine) * uRatio, light * (1. + 1.8 * hot) * (1. - .55 * uOpen), .5);
+      show(p, mix((.8 + .8 * aP.w) * min(k, 1.25), 1.2, uLine) * uRatio, light * (1. + 1.8 * hot) * (1. - .55 * uOpen), 1.);
     }`);
 
-  /* far galaxies, only there to give the space its depth */
-  const spiral = list(3600, (i) => {
-    const core = i % 3 === 0, r = core ? 0.2 * Math.pow(random(), 1.4) : 0.1 + 0.9 * Math.pow(random(), 0.9);
-    return [(i % 2) * Math.PI + Math.log(r + 0.08) * 2.6 + (random() + random() - 1) * (core ? 3 : 0.85), r, (random() + random() - 1) * (core ? 0.09 : 0.025), random()];
-  });
-  const FAR = [[0.1, 0.15, 0.13, 1.08, -0.35, 1], [0.905, 0.12, 0.075, 0.95, 0.5, -1], [0.075, 0.86, 0.06, 1.2, 0.3, -1]]; // place, size, lean, roll, which way it turns
-  const farProgram = program(`uniform vec4 uAt; uniform vec2 uTilt; uniform float uWay, uOpen, uFaint;
+  /* the path your pointer leaves: dots that start close together behind it, drift apart and go out */
+  const stream = list(1500, () => [random() * 14.999, random() + random() - 1, random(), random()]);
+  const streamProgram = program(`
     void main() {
-      float a = aP.x + uTime * .02 * uWay; vec3 p = vec3(cos(a) * aP.y, aP.z, sin(a) * aP.y);
-      p.yz = vec2(p.y * cos(uTilt.x) - p.z * sin(uTilt.x), p.y * sin(uTilt.x) + p.z * cos(uTilt.x));
-      p.xy = vec2(p.x * cos(uTilt.y) - p.y * sin(uTilt.y), p.x * sin(uTilt.y) + p.y * cos(uTilt.y)) / (1. + p.z * .25);
-      show(uAt.xy + p.xy * uAt.z, (.8 + .8 * aP.w) * uRatio, (.12 + .5 * aP.w * aP.w) * (1.2 - aP.y) * uFaint * (1. - .5 * uOpen), .5);
+      int i = int(aP.x); vec3 a = uWake[i], b = uWake[i + 1]; float f = fract(aP.x), left = mix(a.z, b.z, f), old = 1. - sqrt(clamp(left, 0., 1.));
+      vec2 along = b.xy - a.xy; float far = max(length(along), 1.); vec2 side = vec2(-along.y, along.x) / far;
+      float swing = sin(aP.x * 1.7 + uTime * 1.6 + aP.z * 5.) * 9. * old;
+      vec2 p = mix(a.xy, b.xy, f) + side * (aP.y * (3. + uWindow.y * .05 * old) + swing) + vec2(0., (aP.w - .5) * 16. * old);
+      show(p, (.9 + 1.2 * aP.z) * uRatio, b.x < -999. ? 0. : left * (.25 + .75 * aP.w) * (1. - .6 * abs(aP.y)), 0.);
     }`);
 
   /* a shooting star is a row of dots that thins out behind it */
@@ -160,24 +162,14 @@ SPATIUM.dotSky = function () {
       shooting = [];
     },
     draw(view) {
-      const { W, H } = view, open = view.open, lean = view.lean;
+      const { W, H } = view, open = view.open;
       let done = dots(starProgram, stars, view, (u) => {
-        gl.uniform2f(u.uLean, lean[0], lean[1]);
         gl.uniform1f(u.uOpen, open);
       });
-      for (const [x, y, size, tilt, roll, way] of FAR)
-        done = dots(farProgram, spiral, view, (u) => {
-          const grow = 1 + open * 0.25, big = Math.min(H, W) * size * 1.25;
-          gl.uniform4f(u.uAt, W * (0.5 + (x - 0.5) * grow) - lean[0] * 11, H * (0.5 + (y - 0.5) * grow) - lean[1] * 9, big * grow, 0);
-          gl.uniform2f(u.uTilt, tilt + lean[1] * 0.1, roll);
-          gl.uniform1f(u.uWay, way);
-          gl.uniform1f(u.uOpen, open);
-          gl.uniform1f(u.uFaint, size > 0.1 ? 1 : 0.8);
-        }) && done;
       if (orbit.on)
         for (const what of [dust, path])
           done = dots(dustProgram, what, view, (u) => {
-            gl.uniform4f(u.uPath, orbit.cx, orbit.cy, orbit.rx, orbit.ry * orbit.lift);
+            gl.uniform4f(u.uPath, orbit.cx, orbit.cy, orbit.rx, orbit.ry);
             gl.uniform3f(u.uOrbit, orbit.ang, orbit.tilt, orbit.e);
             gl.uniform4f(u.uQuiet, ...view.calm);
             gl.uniform3f(u.uHot, ...view.hot);
@@ -185,6 +177,8 @@ SPATIUM.dotSky = function () {
             gl.uniform1f(u.uOpen, open);
             gl.uniform1f(u.uLine, what === path ? 1 : 0);
           }) && done;
+
+      if (view.wake[5] > 0) done = dots(streamProgram, stream, view, () => {}) && done;
 
       clock += view.dt;
       shooting = shooting.filter((s) => clock - s.from < s.life);
@@ -287,7 +281,7 @@ SPATIUM.dotStage = function () {
     uniform vec2 uAt; uniform float uDeep, uR, uMany, uForm, uHot, uA, uLit, uBand, uSeed; uniform vec3 uL; uniform vec4 uMoon; uniform mat3 uTurn;
     float own(float i) { return fract(sin(i * 12.9898) * 43758.5453); }
     float moonShade(vec3 n) { if (uMoon.w <= 0.) return 1.; vec3 to = uMoon.xyz - n; float along = dot(to, uL); return along > 0. ? mix(.12, 1., smoothstep(uMoon.w * .7, uMoon.w * 1.25, length(to - uL * along))) : 1.; }
-    void put(vec3 P, float size, float light) { float k = 1. / (1. - P.z * uDeep); show(uAt + vec2(P.x, -P.y) * uR * k, size * k, light * uA * smoothstep(0., .12, 1. - aP.w / uMany), .42 * (1. - .6 * uForm)); }`;
+    void put(vec3 P, float size, float light) { float k = 1. / (1. - P.z * uDeep); show(uAt + vec2(P.x, -P.y) * uR * k, size * k, light * uA * smoothstep(0., .12, 1. - aP.w / uMany), .34 * (1. - .7 * uForm)); }`;
   const ballProgram = program(WORLD + `
     float land(vec3 p) {
       float rough = sin(p.x * 3.1 + uSeed) * sin(p.y * 4.3 + uSeed * 1.7) + .6 * sin(p.z * 6.7 + uSeed * 2.3 + p.x * 2.) + .35 * sin(p.y * 13. + p.x * 9. + uSeed);
@@ -307,9 +301,12 @@ SPATIUM.dotStage = function () {
     }`);
   const ringProgram = program(WORLD + `uniform float uSide;
     void main() {
-      float q = own(aP.w), t = aP.x + uTime * .3 / pow(aP.y, 1.5), r = aP.y * (1. + .1 * uForm) + .006 * sin(uTime + q * 50.);
-      vec3 P = uTurn * vec3(cos(t) * r, aP.z, sin(t) * r); float along = dot(P, uL), sun = along < 0. ? smoothstep(.9, 1.08, sqrt(max(0., dot(P, P) - along * along))) : 1.;
-      put(P, max(1.2, uR * sqrt(9.5 / uMany) * .8) * uRatio, P.z * uSide < 0. ? 0. : (.1 + .75 * sun * (.35 + .65 * q)) * uLit * (1. + .3 * uHot) * (1. - .55 * uForm));
+      float q = own(aP.w), t = aP.x + uTime * .3 / pow(aP.y, 1.5), r = aP.y + .006 * sin(uTime + q * 50.);
+      vec3 P = uTurn * vec3(cos(t) * r, aP.z, sin(t) * r); float along = dot(P, uL), here = P.z * uSide, sun = along < 0. ? smoothstep(.9, 1.08, sqrt(max(0., dot(P, P) - along * along))) : 1.;
+      float u = clamp(uForm * 1.5 - q * .5, 0., 1.); u = u * u * (3. - 2. * u);   // the ring becomes a part of the symbol
+      float g = .32 * sin(uTime * .9); vec3 to = aTo; to.xz = vec2(to.x * cos(g) + to.z * sin(g), to.z * cos(g) - to.x * sin(g));
+      P = mix(P, to * 1.08, u) + normalize(P + .001) * sin(u * PI) * .35 * q;
+      put(P, max(1.2, uR * sqrt(9.5 / uMany) * .8) * uRatio, here < 0. ? 0. : mix((.1 + .75 * sun * (.35 + .65 * q)) * uLit * (1. + .3 * uHot), .5 + .5 * q, u));
     }`);
   /* a black ball inside every planet, which hides what is behind it */
   const coreProgram = SPATIUM.program(`attribute vec2 aP; uniform vec2 uWindow; uniform vec3 uBall; varying vec2 vP;
@@ -320,7 +317,7 @@ SPATIUM.dotStage = function () {
       float q = aTo.x, u = clamp(uU * 1.6 - q * .6, 0., 1.); u = u * u * (3. - 2. * u);
       vec2 p = mix(aP.xy, aP.zw, u), loose = vec2(sin(q * 91.), cos(q * 57.)); float g = clamp(uGather * 1.5 - q * .5, 0., 1.); g = 1. - g * g * (3. - 2. * g);
       p += loose * (sin(u * PI) * 16. + g * (18. + 30. * q)) + uSway * vec2(sin(uTime * .9 + q * 40.), cos(uTime * .8 + q * 60.));
-      show(uAt + p, uDot * uRatio, uA * (1. - g) * (.88 + .12 * sin(uTime * 1.3 + q * 30. - aP.z * .03)) * (1. + .4 * uHot), .3);
+      show(uAt + p, uDot * uRatio, uA * (1. - g) * (.88 + .12 * sin(uTime * 1.3 + q * 30. - aP.z * .03)) * (1. + .4 * uHot), .16);
     }`);
 
   /* the dots of a symbol or a letter, in planet radiuses */
@@ -433,7 +430,7 @@ SPATIUM.dotStage = function () {
     if (alpha <= 0.004) return;
     if (w.to === undefined) w.to = gather(w);
     w.form = view.glide(w.form || 0, w.to && (w.hot > 0.4 || w.shown) ? 1 : 0, 0.26);
-    const many = Math.min(w.to ? w.to.many : MOST, Math.max(140, 3 * w.r * w.r)), rings = Math.min(MOST, Math.max(600, 3.6 * w.r * w.r));
+    const many = Math.min(w.to ? w.to.many : MOST, Math.max(140, 3 * w.r * w.r)), rings = Math.min(w.to ? w.to.many : MOST, Math.max(600, 3.6 * w.r * w.r));
     const world = (ready, first, second, count, side) => {
       const p = begin(ready, view), u = p.u;
       use(first, second);
@@ -444,7 +441,7 @@ SPATIUM.dotStage = function () {
       gl.uniformMatrix3fv(u.uTurn, false, side ? w.seenAs : w.turn);
       gl.drawArrays(gl.POINTS, 0, Math.floor(count));
     };
-    if (w.ring) world(ringProgram, ring, null, rings, -1);
+    if (w.ring) world(ringProgram, ring, w.to?.buffer, rings, -1);
     const core = coreProgram();
     gl.useProgram(core);
     use(square, null, 2);
@@ -454,7 +451,7 @@ SPATIUM.dotStage = function () {
     gl.uniform1f(core.u.uA, alpha * Math.max(0, 1 - w.form * 2.2));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     world(ballProgram, ball, w.to?.buffer, many, 0);
-    if (w.ring) world(ringProgram, ring, null, rings, 1);
+    if (w.ring) world(ringProgram, ring, w.to?.buffer, rings, 1);
   }
 
   return {
