@@ -1,0 +1,14 @@
+/* dots.css: the letters and boxes of the look "dots". Everything here only counts when it is chosen in config.js. */
+@font-face { font-family: "Instrument Sans"; font-weight: 400 600; font-display: block; src: url("instrument-sans.woff2") format("woff2"); }
+.dots { --dim: #b3b7c1; --line: #ffffff24; }
+.dots body { font-family: "Instrument Sans", "Segoe UI", sans-serif; background: #050506; }
+.dots #clock { font-weight: 400; font-size: min(9vw, max(104px, 10.5vh)); letter-spacing: -0.02em; padding-left: 0; color: #f2f2f0; text-shadow: none; }
+.dots #date { font-weight: 400; font-size: clamp(15px, 1.5vh, 19px); letter-spacing: 0; padding-left: 0; text-transform: none; }
+.dots #searchbox input, .dots input:focus { border-radius: 14px; background: #0c0c0fb8; box-shadow: none; letter-spacing: 0; }
+.dots #searchbox input:focus { border-color: #ffffff59; }
+.dots input::placeholder { letter-spacing: 0; text-transform: none; font-size: inherit; }
+.dots .planet .label { font-weight: 500; font-size: clamp(14px, 1.35vh, 17px); letter-spacing: 0; padding-left: 0; }
+.dots #title h1 { font-weight: 400; font-size: clamp(30px, 4.4vh, 52px); letter-spacing: -0.01em; padding-left: 0; text-shadow: none; }
+.dots #back { font-weight: 400; font-size: 15px; letter-spacing: 0; border-radius: 10px; }
+.dots #links a { letter-spacing: 0; border-radius: 10px; }
+.dots #links a:hover, .dots #links a:focus-visible { box-shadow: none; }

@@ -18,6 +18,7 @@
 window.SPATIUM = window.SPATIUM || {};
 
 SPATIUM.settings = {
+  style: "dots", // "dots": Spatium for Zen, planets made of dots. "classic": Spatium Classic, planets with ground and clouds
   title: "New tab", // name of the tab
   searchText: "Search", // grey text in the search bar
   backText: "Back", // button that closes a folder

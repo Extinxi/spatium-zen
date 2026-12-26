@@ -1,6 +1,10 @@
 # Credits
 
-Spatium uses no libraries, fonts, pictures or other files made by others.
+Spatium uses no libraries or pictures made by others, and one font.
+
+## Font
+
+- **Instrument Sans** by the Instrument Sans Project Authors, [on GitHub](https://github.com/Instrument/instrument-sans), for the look "dots". SIL Open Font License 1.1, in full in [instrument-sans-OFL.txt](chrome/spatium/instrument-sans-OFL.txt).
 
 ## Code
 
@@ -16,6 +20,7 @@ Spatium uses no libraries, fonts, pictures or other files made by others.
 
 ## Ideas
 
+- **Spherical Fibonacci Mapping** by Benjamin Keinert, Matthias Innmann, Michael Sänger and Marc Stamminger (2015) is the method that finds the nearest dot on a planet in `dots.js`.
 - **Inigo Quilez** ([iquilezles.org](https://iquilezles.org/articles/)) made layered noise with a turned grid between the layers, and distance-based outlines, common knowledge in shader writing. `fbm` and `fromRing` in `planets.js` build on those ideas.
 - **FNV-1a** by Glenn Fowler, Landon Curt Noll and Phong Vo turns a folder's name into a number, so it always gets the same planet.
 

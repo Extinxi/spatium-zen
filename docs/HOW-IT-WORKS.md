@@ -11,6 +11,7 @@
 | `chrome/spatium/shared.js` | The canvas, the path the planets follow, and the saved settings |
 | `chrome/spatium/universe.js` | The sky |
 | `chrome/spatium/planets.js` | Makes a map of each planet's ground, and draws the planets and their names |
+| `chrome/spatium/dots.js`, `dots.css` | The look "dots": planets made of dots, and its letters |
 | `chrome/spatium/start.js` | Clicks, folders, layout, the camera and the light, movement and the settings wheel |
 | `chrome/spatium/clock.js` | Clock and date |
 | `install.py` | Copies the files into your profile, and takes them out again |

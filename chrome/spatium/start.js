@@ -19,7 +19,7 @@
 
   /* ---------- texts and search from config.js ---------- */
   document.title = settings.title;
-  back.textContent = "‹  " + settings.backText.toUpperCase();
+  back.textContent = "‹  " + SPATIUM.written(settings.backText);
   const form = $("search");
   form.action = settings.searchUrl;
   form.q.placeholder = settings.searchText;
@@ -51,7 +51,7 @@
       button.classList.add("ringed");
     }
     const ball = Object.assign(document.createElement("i"), { className: "ball" }); // only seen without WebGL
-    const label = Object.assign(document.createElement("span"), { className: "label", textContent: name.toUpperCase() });
+    const label = Object.assign(document.createElement("span"), { className: "label", textContent: SPATIUM.written(name) });
     button.append(ball, label);
     return {
       button, label,
@@ -343,7 +343,7 @@
     moonAngle = 0.5;
     document.body.classList.add("open");
     folderView.setAttribute("aria-hidden", "false");
-    $("foldername").textContent = folder.name.toUpperCase();
+    $("foldername").textContent = SPATIUM.written(folder.name);
 
     big = makePlanet(folder.name, false, folder.planet);
     big.world.spin0 = planets[i].world.spin0;

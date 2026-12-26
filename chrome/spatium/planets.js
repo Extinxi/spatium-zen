@@ -121,7 +121,7 @@ void main() { float x = vP.x * .5 + .5, r = 1.32 + x * .98;
    uKind x air around it, y how soft the edge of the night is, z glows, w a gas giant or cloud world,
    uMoon a moon between the planet and the light (place and size), uA opacity, uLit brightness,
    uH how selected it is (0 to 1), uW width of the outline. Everything is measured in planet radiuses. */
-const PLANET = `
+const PLANET = SPATIUM.dots ? SPATIUM.dotPlanet : `
 uniform samplerCube uMap, uCloud; uniform sampler2D uRingLine;
 uniform float uR, uHalf, uRing, uCloudy, uLit, uA, uH, uW; uniform vec3 uL; uniform mat3 uTurn, uCloudTurn; uniform vec4 uKind, uMoon;
 varying vec2 vP;
@@ -370,6 +370,8 @@ SPATIUM.planetStage = function () {
         bind(2, gl.TEXTURE_2D, w.ringLine || noRing);
         gl.uniform1f(p.u.uHalf, half);
         gl.uniform1f(p.u.uR, r);
+        // decided once for each planet, so its dots never jump
+        if (SPATIUM.dots) gl.uniform1f(p.u.uDots, (w.dots ||= SPATIUM.dotCount(w.most || w.r)));
         gl.uniform1f(p.u.uRing, w.ring ? 1 : 0);
         gl.uniform1f(p.u.uCloudy, w.clouds ? 1 : 0);
         gl.uniform4f(p.u.uKind, ...(w.look || LOOK[w.type]));

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [motion] [layout] [colours]
+"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [motion] [layout] [colours] [classic]
 
   page     every folder opens and closes, planets and rings can be clicked, the mouse doesn't move the view
   motion   everything stops when you click away, change tabs or use the settings wheel, and starts again
   layout   at 44 points of the turn, in seven window shapes, no planet or name covers anything
   colours  opens Zen's menus, settings and built-in pages and looks for white areas and unreadable text
 
-Without a name, all four run. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
+Without a name, all four run. They test the look in config.js. Add classic to test Spatium Classic instead. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
 """
 import json
 import sys
@@ -162,9 +162,10 @@ def main():
         raise SystemExit(__doc__)
     checks = {"page": check_page, "motion": check_motion, "layout": check_layout, "colours": check_colours}
     problems = []
-    for name in sys.argv[2:] or checks:
+    style = "classic" if "classic" in sys.argv[2:] else None
+    for name in [n for n in sys.argv[2:] if n != "classic"] or checks:
         print(name)
-        with Zen(sys.argv[1], port=2830 + list(checks).index(name)) as zen:
+        with Zen(sys.argv[1], port=2830 + list(checks).index(name) + (10 if style else 0), style=style) as zen:
             zen.open((zen.profile / "chrome/spatium/index.html").as_uri())
             zen.run("await sleep(4000); return 1")
             problems += [f"{name}: {p}" for p in checks[name](zen)]

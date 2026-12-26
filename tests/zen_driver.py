@@ -25,9 +25,14 @@ PREFS = {
 
 
 class Zen:
-    def __init__(self, binary, port=2830, prefs=None):
+    def __init__(self, binary, port=2830, prefs=None, style=None):
         self.profile = Path(tempfile.mkdtemp(prefix="spatium-test-"))
         shutil.copytree(ROOT / "chrome", self.profile / "chrome")
+        if style:
+            config = self.profile / "chrome/spatium/config.js"
+            text = config.read_text(encoding="utf-8")
+            assert 'style: "dots"' in text
+            config.write_text(text.replace('style: "dots"', f'style: "{style}"'), encoding="utf-8")
         values = {**PREFS, "marionette.port": port, **(prefs or {})}
         (self.profile / "user.js").write_text("".join(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in values.items()))
         env = {**os.environ, "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
