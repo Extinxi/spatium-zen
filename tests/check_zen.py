@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [motion] [layout] [colours] [classic]
+"""Checks Spatium in a real Zen Browser. Usage:  python tests/check_zen.py /path/to/zen [page] [ways] [motion] [layout] [colours]
 
   page     every folder opens and closes, planets and rings can be clicked, the mouse doesn't move the view
-  motion   everything stops when you click away, change tabs or use the settings wheel, and starts again
+  ways     dragging, scrolling, the keyboard and the search bar do what they should, and you always find back
+  motion   everything stops when you change tabs or use the settings wheel, and starts again; in the address bar it moves on
   layout   at 44 points of the turn, in seven window shapes, no planet or name covers anything
   colours  opens Zen's menus, settings and built-in pages and looks for white areas and unreadable text
 
-Without a name, all four run. They test the look in config.js. Add classic to test Spatium Classic instead. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
+Without a name, all five run. Set MOZ_HEADLESS=1 to see no windows. On a server, start it with xvfb-run -s "-screen 0 2000x1950x24".
 """
 import json
 import sys
@@ -56,6 +57,53 @@ def check_page(zen):
     return problems + ([f"{r['unclickable']} planets can't be clicked"] if r["unclickable"] else [])
 
 
+def check_ways(zen):
+    r = json.loads(zen.run("""
+      const out = {}, $ = (s) => document.querySelector(s), q = $('#search input'), has = (c) => document.body.classList.contains(c), { camera } = SPATIUM;
+      const key = (k, more = {}, at = document.activeElement || document.body) => at.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...more }));
+      const mouse = (type, x, y) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0 }));
+      const type = (text) => { q.value = text; q.dispatchEvent(new Event('input')); }, seen = (e) => getComputedStyle(e).visibility === 'visible';
+      const W = innerWidth, H = innerHeight, until = async (what) => { for (let i = 0; i < 60 && !what(); i++) await sleep(100); return !!what(); };
+      out['at first the search bar shows and Back does not'] = seen($('#search')) && !seen($('#back'));
+      const empty = [[W / 2, H - 30], [W * 0.3, H - 20], [W * 0.7, H - 20], [20, H - 20]].find(([x, y]) => !document.elementFromPoint(x, y).closest('.planet'));
+      const drag = async (dx, dy) => { const [x, y] = empty; mouse('pointerdown', x, y); for (let i = 1; i <= 10; i++) { mouse('pointermove', x + dx * i / 10, Math.min(H - 2, y + dy * i / 10)); await sleep(16); } mouse('pointerup', x, y); };
+      const az = camera.az; await drag(90, 0); await sleep(300);
+      out['dragging sideways turns it'] = Math.abs(camera.az - az) > 0.05 && !has('free');
+      await drag(0, -160);
+      out['dragging up lifts you out, and Back appears'] = await until(() => has('free') && seen($('#back')) && !seen($('#search')));
+      $('#back').click();
+      out['Back brings you home'] = await until(() => !has('free') && seen($('#search')) && Math.abs(camera.el) < 0.01);
+      const scroll = (dy, at = document.body) => at.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true }));
+      for (let i = 0; i < 4; i++) scroll(100);
+      out['scrolling flies away'] = await until(() => has('free') && camera.zoom > 1.3);
+      key('Escape', {}, document.body);
+      out['Escape brings you home'] = await until(() => !has('free') && Math.abs(camera.zoom - 1) < 0.01);
+      const first = $('#orbit .planet'); for (let i = 0; i < 4; i++) scroll(-100, first);
+      out['scrolling towards a planet lands on it'] = await until(() => has('open'));
+      key('z', {}, document.body);
+      out['a letter goes back to the search bar'] = await until(() => !has('open') && document.activeElement === q);
+      key('2', { altKey: true, code: 'Digit2' });
+      out['Alt and 2 opens the second folder'] = await until(() => has('open') && $('#foldername').textContent === SPATIUM.folders[1].name && document.activeElement === $('#back'));
+      out['links are real links'] = [...document.querySelectorAll('#moons .planet')].every((m) => m.href === 'https://example.com/' || m.href === 'https://example.org/');
+      key('ArrowRight');
+      out['arrows go from link to link'] = document.activeElement === $('#moons .planet');
+      key('Escape'); await until(() => !has('open') && !$('#moons .planet'));
+      type('example link 2'); await sleep(200);
+      out['the search bar finds your links'] = $('#found a')?.href === 'https://example.org/' && q.getBoundingClientRect().bottom < $('#found a').getBoundingClientRect().top;
+      q.focus(); key('ArrowDown');
+      out['Down goes to the first link'] = document.activeElement === $('#found a');
+      type('zzz'); out['nothing is made up'] = !$('#found a');
+      const went = []; const real = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { went.push(this.href); };
+      const enter = async (text) => { type(text); const e = new Event('submit', { cancelable: true, bubbles: true }); $('#search').dispatchEvent(e); await sleep(80); return e.defaultPrevented; };
+      const stopped = [await enter('example.com/page'), await enter('what is node.js'), await enter('3.5'), await enter('start.js'), await enter('')];
+      HTMLAnchorElement.prototype.click = real;
+      out['an address opens, words are searched for'] = went.join() === 'https://example.com/page' && stopped.join() === 'true,false,false,false,true';
+      return JSON.stringify(out);"""))
+    for what, right in r.items():
+        print("  ", "ok " if right else "NO ", what)
+    return [what for what, right in r.items() if not right]
+
+
 def check_motion(zen):
     problems = []
     frames = lambda: zen.run("const f = SPATIUM.frames; await sleep(700); return SPATIUM.frames - f")
@@ -70,7 +118,7 @@ def check_motion(zen):
     zen.run(MAIN + focus, browser=True)
     expect("on the page", True)
     zen.run(MAIN + "main().gURLBar.focus(); await sleep(400); return 1", browser=True)
-    expect("clicked away, into the address bar", False)
+    expect("in the address bar", True)
     zen.run(MAIN + focus, browser=True)
     expect("back on the page", True)
     zen.run(MAIN + "const b = main().gBrowser; b.selectedTab = b.addTrustedTab('about:blank'); await sleep(600); return 1", browser=True)
@@ -160,12 +208,11 @@ def check_colours(zen):
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    checks = {"page": check_page, "motion": check_motion, "layout": check_layout, "colours": check_colours}
+    checks = {"page": check_page, "ways": check_ways, "motion": check_motion, "layout": check_layout, "colours": check_colours}
     problems = []
-    style = "classic" if "classic" in sys.argv[2:] else None
-    for name in [n for n in sys.argv[2:] if n != "classic"] or checks:
+    for name in sys.argv[2:] or checks:
         print(name)
-        with Zen(sys.argv[1], port=2830 + list(checks).index(name) + (10 if style else 0), style=style) as zen:
+        with Zen(sys.argv[1], port=2830 + list(checks).index(name)) as zen:
             zen.open((zen.profile / "chrome/spatium/index.html").as_uri())
             zen.run("await sleep(4000); return 1")
             problems += [f"{name}: {p}" for p in checks[name](zen)]

@@ -23,9 +23,9 @@ ICONS = {
     "split": "M4 5h16v14H4zM12 7v10", "folder": "M3 6h6l2 2h10v11H3z", "copy": "M8 8h12v12H8zM4 16V4h12", "pin": "M9 4h6l-1 6 3 3H7l3-3zM12 15v6",
     "sound": "M4 10v4h4l5 4V6L8 10zM17 9c1.5 2 1.5 4 0 6", "mute": "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4", "trash": "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
     "pen": "M5 19l1-4L16 5l3 3L9 18z", "link": "M10 14l4-4M9 10l-3 3a3 3 0 0 0 5 5l3-3M15 14l3-3a3 3 0 0 0-5-5l-3 3", "share": "M12 15V4M8 8l4-4 4 4M5 12v8h14v-8",
-    "lock": "M6 11h12v9H6zM8.5 9V8a3.5 3.5 0 0 1 7 0v1", "shield": "M12 3l8 3c0 7-3 12-8 15-5-3-8-8-8-15z", "undo": "M8 5L4 9l4 4M4 9h9a5 5 0 0 1 0 10H9",
+    "lock": "M6 11h12v9H6zM8.5 9V8a3.5 3.5 0 0 1 7 0v1", "undo": "M8 5L4 9l4 4M4 9h9a5 5 0 0 1 0 10H9",
     "code": "M8 8l-4 4 4 4M16 8l4 4-4 4", "moon": "M17 14a7 7 0 1 1-7-10 6 6 0 0 0 7 10z", "half": "M12 4a8 8 0 1 0 .01 0M12 7v10", "image": "M4 5h16v14H4zM6 16l3-4 3 3 3-3 3 4",
-    "exit": "M10 4H5v16h5M10 12h10M16 8l4 4-4 4", "orbit": "M12 10a2 2 0 1 0 .01 0M12 4a8 8 0 1 0 .01 0", "play": "M8 5l11 7-11 7z", "pause": "M9 5v14M15 5v14", "next": "M6 5l9 7-9 7zM18 5v14", "prev": "M18 5l-9 7 9 7zM6 5v14",
+    "exit": "M10 4H5v16h5M10 12h10M16 8l4 4-4 4", "play": "M8 5l11 7-11 7z", "pause": "M9 5v14M15 5v14", "next": "M6 5l9 7-9 7zM18 5v14", "prev": "M18 5l-9 7 9 7zM6 5v14",
 }
 
 

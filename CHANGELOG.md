@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.0.0 (27 December 2026)
+
+The start page is a place you can move around in, and it answers when you touch it.
+
+- Everything made of dots moves when your mouse passes over it: the planets and their rings, the clock, the galaxy and the dust in the air. The dots are brushed along and drift back. The stars stay where they are
+- Drag to turn the galaxy in every direction, and scroll to fly closer or away. Scroll towards a planet to land on it. **Back**, Esc or any letter brings you home
+- A whole sky around you, a galaxy with small clusters of stars, and dust close by that passes when you turn
+- The search bar finds your own links while you type, and their planets take shape. An address such as `example.com` opens straight away
+- Keyboard: Alt and a number opens a folder, a number opens a link in it, arrows go from link to link. The settings wheel has the list
+- Links are real links: a middle click opens one in a new tab, and a right click shows the menu
+- Names, the date, the search bar, buttons and links are sharp text again. Only the clock is still written in dots
+- An open folder has its name in the upper left corner, so nothing covers the view
+- It moves on while you are in the address bar. It still stops in a hidden tab and behind other programs
+- A computer that can't keep up gets fewer dots
+- Fixed: after dragging outside the window, the next click was ignored
+
+The browser window:
+
+- The same greys, lines and corners everywhere, matching the start page
+- Fixed: purple-grey boxes in `about:support`
+- The small galaxy in the sidebar stands still when Zen is not in front, and three small animations are gone
+- A third less code in the theme: rules for parts Zen no longer has, and rules that cancelled each other out
+- New tabs and DuckDuckGo have stars in place of the galaxy picture
+
+Gone: Spatium Classic, the look with ground and clouds. It is still in version 1.5.0. Your own `config.js` keeps working, and `style` in it no longer does anything. `install.py --apply` takes away the files that are not used any more.
+
 ## 1.5.1 (26 December 2026)
 
 - The arrow on the button **Back** is as tall as the letters and level with them

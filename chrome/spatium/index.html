@@ -8,7 +8,6 @@
 <title>Spatium</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="dots.css">
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
@@ -18,13 +17,14 @@
 <div id="ui">
   <div id="clock">00:00</div>
   <div id="date"></div>
-  <div id="searchbox"><form id="search" method="get" autocomplete="off"><input name="q" aria-label="Search the web" autofocus spellcheck="false"></form></div>
+  <div id="searchbox"><form id="search" method="get" autocomplete="off"><input name="q" aria-label="Search the web" autofocus spellcheck="false"></form><div id="found" aria-label="Your links"></div></div>
 </div>
+
+<button id="back" type="button"><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M8.6 1.4 1.4 9l7.2 7.6"/></svg></button>
 
 <div id="folder" aria-hidden="true">
   <div class="shade"></div>
-  <button id="back" type="button"></button>
-  <div id="title"><h1 id="foldername"></h1></div>
+  <div id="title"><h1 id="foldername"></h1><p id="inside"></p></div>
   <div id="moons"></div>
   <div id="links"></div>
 </div>
@@ -35,15 +35,21 @@
 <div id="settings" role="group" aria-label="Settings" hidden>
   <label>Motion<input type="checkbox" role="switch" name="motion"></label>
   <label>Shooting stars<input type="checkbox" role="switch" name="shooting"></label>
+  <dl>
+    <dt>Drag</dt><dd>look around</dd>
+    <dt>Scroll</dt><dd>fly closer or away</dd>
+    <dt>Alt + 1 to 9</dt><dd>open a folder</dd>
+    <dt>1 to 9</dt><dd>open a link in it</dd>
+    <dt>Esc</dt><dd>go back</dd>
+  </dl>
 </div>
 
 <!-- plain scripts and not modules: Firefox blocks modules on pages opened from disk. The order matters. -->
 <script src="config.js"></script>
-<script src="dots.js"></script>
-<script src="shared.js"></script>
-<script src="universe.js"></script>
-<script src="clock.js"></script>
+<script src="space.js"></script>
+<script src="sky.js"></script>
 <script src="planets.js"></script>
+<script src="clock.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

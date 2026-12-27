@@ -1,454 +1,120 @@
 /**
- * style.css: everything on the start page that isn't drawn: clock, search bar, names, buttons.
- * Black, white and grey only. The planets and the sky come from planets.js and universe.js.
+ * style.css: everything on the start page that isn't drawn: the date, the search bar, buttons, links and settings.
+ * Black, white and grey only. The planets, the sky, the clock and the names come from planets.js and sky.js.
  */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@font-face { font-family: "Instrument Sans"; font-weight: 400 600; font-display: block; src: url("instrument-sans.woff2") format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
   color-scheme: dark;
-  --dim: #8d8d8d;
-  --faint: #5e5e62;
-  --line: rgba(255, 255, 255, 0.35);
+  --back: #050506;
+  --ink: #f2f2f0;
+  --dim: #b3b7c1;
+  --line: #ffffff24;
+  --glass: #0c0c0fb8;
+  --lit: #ffffff52; /* the line around something you point at */
+  --glow: 0 0 34px #ffffff38;
 }
-html,
-body {
-  width: 100%;
-  height: 100%;
-  background: #000;
-  overflow: hidden;
-  font-family: "Montserrat", "Segoe UI Variable Display", "Segoe UI", sans-serif;
-  color: #fff;
+html, body { height: 100%; overflow: hidden; background: var(--back); }
+body { font: 400 clamp(15px, 1.5vh, 19px) / 1.45 "Instrument Sans", "Segoe UI", sans-serif; color: var(--ink); user-select: none; }
+.pulling, .pulling * { cursor: grabbing !important; }
+::selection { background: #fff; color: #000; }
+button, input { font: inherit; color: inherit; background: none; border: 0; outline: none; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; outline: none; }
+#space { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: arrive 1.2s ease both; }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+
+/* a round bubble of glass: the search bar, links, Back and the settings */
+#search input, #found a, #links a, #back, #settings {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s, color 0.25s;
 }
-::selection {
-  background: #fff;
-  color: #000;
-}
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-canvas {
-  position: fixed;
-  pointer-events: none;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  animation: arrive 1.6s ease both;
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+#search input:hover, #search input:focus, :is(#found, #links) a:is(:hover, :focus-visible), #back:is(:hover, :focus-visible) { border-color: var(--lit); }
+#search input:focus, :is(#found, #links) a:is(:hover, :focus-visible) { box-shadow: var(--glow); }
+:is(#found, #links) a:is(:hover, :focus-visible) { background: #26262bd9; }
 
 /* ---------- home: clock, date, search ---------- */
 #ui {
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 27vh;
-  z-index: 5;
+  inset: 27vh 0 auto;
+  z-index: 300; /* above the planets, which go up to 202 */
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: none;
-  transition:
-    opacity 0.6s,
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 0.45s, scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
 }
-#ui > * {
-  pointer-events: auto;
-}
-body.open #ui {
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
-}
-body.open #ui > * {
-  pointer-events: none;
-}
-#clock {
-  font-weight: 800;
-  font-size: min(10vw, max(128px, 12vh));
-  letter-spacing: 0.18em;
-  padding-left: 0.18em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  text-shadow:
-    0 0 18px rgba(255, 255, 255, 0.55),
-    0 0 60px rgba(255, 255, 255, 0.22);
-  animation: rise 1.4s 0.5s ease both;
-}
-#date {
-  margin-top: 2.2vh;
-  font-size: clamp(12px, 1.1vh, 16px);
-  font-weight: 600;
-  letter-spacing: 0.42em;
-  padding-left: 0.42em;
-  color: var(--dim);
-  text-transform: uppercase;
-  animation: rise 1.4s 0.7s ease both;
-}
-#searchbox {
-  margin-top: 4vh;
-  width: min(max(560px, 29vw), 84vw);
-  animation: rise 1.4s 0.9s ease both;
-}
-input {
-  width: 100%;
-  padding: clamp(14px, 1.3vh, 19px) 22px;
-  font: inherit;
-  font-size: clamp(15px, 1.3vh, 18px);
-  letter-spacing: 0.04em;
-  color: #fff;
-  caret-color: #fff;
-  background: rgba(6, 6, 7, 0.78);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  outline: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 10px 40px rgba(0, 0, 0, 0.6);
-  transition:
-    border-color 0.25s,
-    box-shadow 0.25s,
-    background 0.25s;
-}
-input::placeholder {
-  color: var(--dim);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 12px;
-}
-input:hover {
-  border-color: rgba(255, 255, 255, 0.55);
-}
-input:focus {
-  border-color: #fff;
-  background: rgba(6, 6, 7, 0.88);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 26px rgba(255, 255, 255, 0.2),
-    0 10px 40px rgba(0, 0, 0, 0.6);
-}
+#searchbox { pointer-events: auto; }
+body:is(.open, .free) #ui { opacity: 0; scale: 0.94; visibility: hidden; transition-delay: 0s, 0s, 0.45s; }
+#clock { font-weight: 500; font-size: min(11vw, max(120px, 13.5vh)); line-height: 1; font-variant-numeric: tabular-nums; }
+.dotclock body:not(.nogl) #clock { color: transparent; } /* planets.js draws it in dots; a screen reader still finds it here */
+#date { margin-top: 2.2vh; font-weight: 500; font-size: clamp(18px, 2vh, 26px); color: var(--dim); animation: rise 0.9s 0.3s ease both; }
+#searchbox { position: relative; margin-top: 4vh; width: min(max(560px, 29vw), 84vw); animation: rise 0.9s 0.4s ease both; }
+#search input { width: 100%; padding: clamp(14px, 1.3vh, 19px) 24px; font-size: clamp(17px, 1.75vh, 22px); user-select: text; }
+#search input::placeholder { color: var(--dim); opacity: 1; }
+#found { position: absolute; inset: calc(100% + 12px) -12vw auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+#found a, #links a { pointer-events: auto; padding: 9px 18px; font-weight: 500; white-space: nowrap; animation: rise 0.3s ease both; }
+#found small { margin-left: 9px; font-size: 0.86em; font-weight: 400; color: var(--dim); }
 
 /* ---------- planets ---------- */
 /* planets.js draws the planets and their names. The buttons on top can't be seen: they carry click, focus and
    the space a name needs. Only without a graphics card (.nogl) do they show themselves. */
-.planet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 50%;
-  display: block;
-  outline: none;
-  z-index: 1;
-}
-.planet .ball {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  display: none;
-}
-.nogl .planet .ball {
-  display: block;
-  background: radial-gradient(circle at 30% 28%, #eee 0%, #8a8a8a 30%, #2a2a2a 66%, #070707 100%);
-}
-.nogl .planet:is(:hover, :focus-visible, .on) .ball {
-  outline: 2px solid #fff;
-}
-/* the ring belongs to the planet: pointing at it counts too */
-.planet.ringed::before {
-  content: "";
-  position: absolute;
-  inset: var(--flat, 11%) -65%;
-  border-radius: 50%;
-  rotate: var(--tilt, 0deg);
-}
-.planet .label {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 14px);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 15em;
-  text-align: center;
-  line-height: 1.45;
-  pointer-events: none;
-  font-size: clamp(11px, 1.05vh, 15px);
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
-  color: #fff;
-  visibility: hidden;
-}
-.nogl .planet .label {
-  visibility: inherit;
-}
-body.nogl {
-  background: #000 url("galaxy.svg") center / cover no-repeat;
-}
-.nogl #space {
-  display: none;
-}
-.planet.ringed .label {
-  top: calc(100% + var(--gap, 24px));
-}
-#orbit {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-#orbit .planet {
-  pointer-events: auto;
-}
-body.open #orbit {
-  visibility: hidden;
-}
+#orbit, #moons { position: fixed; inset: 0; pointer-events: none; }
+#orbit { z-index: 4; }
+#moons { z-index: 2; }
+.planet { position: absolute; left: 0; top: 0; display: block; border-radius: 50%; pointer-events: auto; }
+body.open #orbit { visibility: hidden; }
+body.open #orbit .planet { visibility: hidden !important; }
+.planet.ringed::before { content: ""; position: absolute; inset: var(--flat, 11%) -65%; border-radius: 50%; rotate: var(--tilt, 0deg); } /* pointing at the ring counts too */
+.planet .label { position: absolute; left: 50%; top: calc(100% + var(--gap, 14px)); translate: -50%; width: max-content; max-width: 15em; text-align: center; font-weight: 500; font-size: clamp(16px, 1.7vh, 21px); line-height: 1.3; pointer-events: none; visibility: hidden; }
+.planet .ball { display: none; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #eee, #8a8a8a 30%, #2a2a2a 66%, #070707); }
+.nogl .planet .ball { display: block; }
+.nogl .planet:is(:hover, :focus-visible, .on) .ball { outline: 2px solid #fff; }
+.nogl .planet .label { visibility: inherit; }
+.nogl #space { display: none; }
 
-/* ---------- system view (one folder) ---------- */
-#folder {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.6s,
-    visibility 0s 0.6s;
-}
-body.open #folder {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.6s;
-}
-#folder .shade {
-  position: absolute;
-  inset: 0;
-}
-#back {
-  position: absolute;
-  left: 3vw;
-  top: 4vh;
-  font-size: clamp(12px, 1.1vh, 16px);
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  color: var(--dim);
-  padding: 10px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-  z-index: 3;
-}
-#back svg {
-  width: 0.4em;
-  height: 0.72em;
-  margin-right: 0.5em;
-  vertical-align: -0.01em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#back:hover,
-#back:focus-visible {
-  color: #fff;
-  border-color: #fff;
-  outline: none;
-}
-#title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 11vh;
-  text-align: center;
-  z-index: 3;
-}
-#title h1 {
-  font-size: clamp(34px, 5vh, 64px);
-  font-weight: 800;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
-}
-#moons {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-}
-#moons .planet {
-  pointer-events: auto;
-}
-#links {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9vh;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  padding: 0 10vw;
-  z-index: 3;
-}
-#links a {
-  color: #fff;
-  text-decoration: none;
-  font-size: clamp(13px, 1.25vh, 17px);
-  letter-spacing: 0.06em;
-  padding: 10px 18px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(6, 6, 7, 0.8);
-  animation: rise 0.5s ease both;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
-}
-#links a:hover,
-#links a:focus-visible {
-  border-color: #fff;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
-  outline: none;
-}
+/* ---------- one folder ---------- */
+#folder { position: fixed; inset: 0; z-index: 310; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s, visibility 0s 0.45s; }
+body.open #folder { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.45s; }
+#folder .shade { position: absolute; inset: 0; }
+#back { position: fixed; left: 32px; top: 32px; z-index: 320; padding: 8px 18px 8px 14px; font-weight: 500; color: var(--dim); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s, border-color 0.25s, color 0.25s; }
+body:is(.open, .free) #back { opacity: 1; visibility: visible; transition-delay: 0s; }
+#back:is(:hover, :focus-visible) { color: var(--ink); }
+#back svg { width: 0.42em; height: 0.74em; margin-right: 0.6em; vertical-align: -0.01em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#title { position: absolute; left: 34px; top: 96px; max-width: 30vw; pointer-events: none; text-shadow: 0 0 3px #000a, 0 1px 14px #000a; }
+#title h1 { font-weight: 500; font-size: clamp(28px, 3.4vh, 44px); line-height: 1.15; }
+#inside { margin-top: 6px; color: var(--dim); }
+#links { position: absolute; inset: auto 0 9vh; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 0 10vw; pointer-events: none; }
 
-/* ---------- settings wheel ---------- */
-#wheel {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 8;
-  width: 40px;
-  height: 40px;
-  padding: 9px;
-  border-radius: 50%;
-  border: 1px solid transparent;
-  opacity: 0.55;
-  transition:
-    opacity 0.2s,
-    border-color 0.2s;
-}
-#wheel svg {
-  display: block;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-#wheel:hover,
-#wheel:focus-visible,
-#wheel[aria-expanded="true"] {
-  opacity: 1;
-  border-color: var(--line);
-  outline: none;
-}
-#settings {
-  position: fixed;
-  right: 22px;
-  bottom: 72px;
-  z-index: 8;
-  width: 230px;
-  padding: 8px 18px;
-  background: #000;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font-size: 14px;
-  letter-spacing: 0.03em;
-}
-#settings label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 11px 0;
-  cursor: pointer;
-}
-#settings label:has(:disabled) {
-  color: var(--faint);
-  cursor: default;
-}
-#settings input {
-  appearance: none;
-  flex: none;
-  width: 38px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--dim);
-  border-radius: 11px;
-  background: #000 radial-gradient(circle at 10px 50%, #fff 6px, transparent 6.5px);
-  box-shadow: none;
-  cursor: inherit;
-}
-#settings input:checked {
-  background: #fff radial-gradient(circle at 26px 50%, #000 6px, transparent 6.5px);
-  border-color: #fff;
-}
-#settings input:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-#settings input:disabled {
-  opacity: 0.35;
-}
+/* ---------- the settings wheel ---------- */
+#wheel { position: fixed; right: 22px; bottom: 22px; z-index: 330; width: 40px; height: 40px; padding: 9px; border-radius: 50%; border: 1px solid transparent; opacity: 0.55; transition: opacity 0.2s, border-color 0.2s; }
+#wheel svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: rotate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+#wheel:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; border-color: var(--line); }
+#wheel[aria-expanded="true"] svg { rotate: 60deg; }
+#settings { position: fixed; right: 22px; bottom: 72px; z-index: 330; width: 268px; padding: 10px 20px 14px; border-radius: 22px; font-size: 15px; animation: rise 0.2s ease both; }
+#settings label { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; cursor: pointer; }
+#settings label:has(:disabled) { color: #77787d; cursor: default; }
+#settings input { appearance: none; flex: none; width: 38px; height: 22px; border: 1px solid var(--dim); border-radius: 11px; background: radial-gradient(circle at 10px 50%, #fff 6px, transparent 6.5px); cursor: inherit; }
+#settings input:checked { background: #fff radial-gradient(circle at 26px 50%, #000 6px, transparent 6.5px); border-color: #fff; }
+#settings input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#settings input:disabled { opacity: 0.35; }
+#settings dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+#settings dd { color: var(--dim); }
+[hidden] { display: none !important; }
 
 /* the page fits its window: a tall one gets a lower clock, a narrow one (split view) a smaller clock and search bar */
-@media (max-aspect-ratio: 1/1) {
-  #ui {
-    top: 33vh;
-  }
-  #date {
-    letter-spacing: 0.32em;
-    padding-left: 0.32em;
-  }
-  .planet .label {
-    letter-spacing: 0.2em;
-    padding-left: 0.2em;
-  }
-}
+@media (max-aspect-ratio: 1/1) { #ui { top: 33vh; } }
 @media (max-width: 1000px) {
-  #searchbox {
-    width: 56vw;
-  }
-  #clock {
-    font-size: min(12vw, 128px);
-  }
-  #date {
-    letter-spacing: 0.24em;
-    padding-left: 0.24em;
-    font-size: 11px;
-    max-width: 62vw;
-    text-align: center;
-  }
-  .planet .label {
-    letter-spacing: 0.18em;
-    padding-left: 0.18em;
-    font-size: 10px;
-  }
+  #searchbox { width: 56vw; }
+  #found { inset-inline: -18vw; }
+  #clock { font-size: min(15vw, 128px); }
+  #date { font-size: 16px; max-width: 70vw; text-align: center; }
+  .planet .label { font-size: 15px; }
+  #back { left: 18px; top: 18px; }
+  #title { left: 20px; top: 74px; max-width: 60vw; }
 }
-.still *,
-.still canvas {
-  animation: none !important;
-  transition: none !important;
-}
+.still *, .still #space { animation: none !important; transition: none !important; }

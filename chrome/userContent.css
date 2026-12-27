@@ -9,28 +9,27 @@
 
 /* no white flash when a tab opens */
 @-moz-document url("about:blank") {
-  html, body { background: #000 !important; }
+  html, body { background: #050506 !important; }
 }
 
-/* New tab and home page: black with the galaxy picture */
+/* New tab and home page: black with stars */
 @-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
   body {
-    --newtab-background-color: #000 !important;
+    --newtab-background-color: #050506 !important;
     --newtab-background-color-secondary: #1e1e20 !important;
-    --newtab-text-primary-color: #dcddde !important;
-    --newtab-text-secondary-color: #8a8a8e !important;
-    background: #000 url("spatium/galaxy.svg") center / cover no-repeat !important;
-    background-attachment: fixed !important;
-    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", sans-serif !important;
+    --newtab-text-primary-color: #f2f2f0 !important;
+    --newtab-text-secondary-color: #b3b7c1 !important;
+    background: #050506 url("spatium/stars.svg") !important;
+    font-family: "Instrument Sans", "Segoe UI", sans-serif !important;
   }
 
   /* search box: dark and rounded */
   .search-wrapper .search-handoff-button,
   .search-wrapper input {
     background-color: rgba(30, 30, 32, 0.85) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid #ffffff24 !important;
     border-radius: 8px !important;
-    color: #dcddde !important;
+    color: #f2f2f0 !important;
     box-shadow: none !important;
     backdrop-filter: blur(6px) !important;
   }
@@ -44,12 +43,12 @@
   .top-site-outer .tile {
     background-color: rgba(30, 30, 32, 0.75) !important;
     border-radius: 50% !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 0 0 1px #ffffff24 !important;
   }
   .top-site-outer:hover .tile {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 14px rgba(255, 255, 255, 0.25) !important;
   }
-  .top-site-outer .title { color: #8a8a8e !important; }
+  .top-site-outer .title { color: #b3b7c1 !important; }
 
   /* hide the clutter: stories, sponsored stuff, logo */
   .ds-outer-wrapper-breakpoint-override,
@@ -63,15 +62,15 @@
 /* ================= Zen's own pages (settings, add-ons, library) in black/white ================= */
 @-moz-document url-prefix("about:") {
   :root {
-    --in-content-page-background: #000000 !important;
-    --in-content-box-background: #111113 !important;
+    --in-content-page-background: #050506 !important;
+    --in-content-box-background: #0b0b0d !important;
     --in-content-box-background-hover: #1a1a1d !important;
-    --in-content-box-info-background: #111113 !important;
-    --in-content-text-color: #e4e4e8 !important;
-    --in-content-deemphasized-text: #8a8a8e !important;
-    --in-content-border-color: rgba(255,255,255,.1) !important;
+    --in-content-box-info-background: #0b0b0d !important;
+    --in-content-text-color: #f2f2f0 !important;
+    --in-content-deemphasized-text: #b3b7c1 !important;
+    --in-content-border-color: #ffffff24 !important;
     --in-content-primary-button-background: #ffffff !important;
-    --in-content-primary-button-text-color: #000000 !important;
+    --in-content-primary-button-text-color: #050506 !important;
     --in-content-primary-button-background-hover: #dcdcdc !important;
     --in-content-accent-color: #ffffff !important;
     --in-content-link-color: #ffffff !important;
@@ -80,31 +79,31 @@
     --color-accent-primary-hover: #dcdcdc !important;
     --color-accent-primary-active: #c4c4c8 !important;
     --color-accent-primary-selected: #ffffff !important;
-    --text-color-accent-primary-selected: #000000 !important;
+    --text-color-accent-primary-selected: #050506 !important;
     --button-background-color-primary: #ffffff !important;
     --button-background-color-primary-hover: #dcdcdc !important;
     --button-background-color-primary-active: #c4c4c8 !important;
-    --button-text-color-primary: #000000 !important;
-    --button-text-color-primary-hover: #000000 !important;
-    --button-text-color-primary-active: #000000 !important;
+    --button-text-color-primary: #050506 !important;
+    --button-text-color-primary-hover: #050506 !important;
+    --button-text-color-primary-active: #050506 !important;
     --link-color: #ffffff !important;
     --link-color-hover: #dcdcdc !important;
     --link-color-active: #c4c4c8 !important;
     --link-color-visited: #c4c4c8 !important;
     --focus-outline-color: #ffffff !important;
-    --text-color: #e4e4e8 !important;
-    --text-color-deemphasized: #9a9aa0 !important;
-    --border-color: rgba(255,255,255,.16) !important;
+    --text-color: #f2f2f0 !important;
+    --text-color-deemphasized: #b3b7c1 !important;
+    --border-color: #ffffff24 !important;
     --zen-primary-color: #ffffff !important;
     --zen-colors-primary: #1a1a1d !important;
-    --zen-colors-secondary: #111113 !important;
-    --zen-colors-tertiary: #000000 !important;
-    --zen-colors-border: rgba(255,255,255,.16) !important;
-    --background-color-canvas: #000000 !important;
-    --background-color-box: #111113 !important;
+    --zen-colors-secondary: #0b0b0d !important;
+    --zen-colors-tertiary: #050506 !important;
+    --zen-colors-border: #ffffff24 !important;
+    --background-color-canvas: #050506 !important;
+    --background-color-box: #0b0b0d !important;
     accent-color: #ffffff !important;
   }
-  html, body { background-color: #000000 !important; }
+  html, body { background-color: #050506 !important; }
 }
 
 /* ================= Light scrollbars on every page (still visible on white sites) ================= */
@@ -115,49 +114,38 @@
 }
 
 
-/* DuckDuckGo: the galaxy picture behind the results */
+/* DuckDuckGo: stars behind the results */
 @-moz-document regexp("https://(www\\.)?duckduckgo\\.com/.*") {
-  html {
-    background-color: #080808 !important;
-    background-image: url("spatium/galaxy.svg") !important;
-    background-size: min(42vw, 700px) auto !important;
-    background-position: right 8% top 5% !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-  }
+  html { background: #050506 url("spatium/stars.svg") fixed !important; }
   body { background: transparent !important; }
-}
-/* Image, video and map grids keep their own canvas. */
-@-moz-document regexp("https://(www\\.)?duckduckgo\\.com/.*[?&]ia=(images|videos|maps).*"),
-               regexp("https://(www\\.)?duckduckgo\\.com/.*[?&]iax=(images|videos|maps).*") {
-  html { background-image: none !important; }
 }
 
 /* ================= Never white ================= */
 /* reader view: black page, soft white text */
 @-moz-document url-prefix("about:reader") {
   :root, body {
-    --main-background: #000000 !important;
-    --main-foreground: #e4e4e8 !important;
+    --main-background: #050506 !important;
+    --main-foreground: #f2f2f0 !important;
     --link-foreground: #ffffff !important;
     --visited-link-foreground: #8d8d8d !important;
-    background-color: #000000 !important;
-    color: #e4e4e8 !important;
+    background-color: #050506 !important;
+    color: #f2f2f0 !important;
   }
 }
 /* plain text / JSON / images opened on their own */
 @-moz-document regexp("(https?|file)://.*\\.(txt|json|log|md|csv)(\\?.*)?") {
-  html, body { background-color: #000000 !important; color: #e4e4e8 !important; }
+  html, body { background-color: #050506 !important; color: #f2f2f0 !important; }
 }
 @media (prefers-color-scheme: dark) {
   @-moz-document regexp("(https?|file)://.*\\.(png|jpe?g|gif|webp|avif|svg)(\\?.*)?") {
-    html, body { background: #000000 !important; }
+    html, body { background: #050506 !important; }
   }
 }
 /* tables in about:support and about:profiles: Firefox prints the headings on white */
 @-moz-document url-prefix("about:support"), url-prefix("about:profiles") {
-  th { background-color: #111113 !important; color: #e4e4e8 !important; border-color: rgba(255,255,255,.16) !important; }
-  td { border-color: rgba(255,255,255,.16) !important; }
+  th { background-color: #0b0b0d !important; color: #f2f2f0 !important; border-color: #ffffff24 !important; }
+  table, .action-box { background-color: #0b0b0d !important; }   /* Firefox's own is a purple grey */
+  td { border-color: #ffffff24 !important; }
   .supported   { background-color: #10301f !important; color: #b9f5d3 !important; }
   .unsupported { background-color: #3a1518 !important; color: #ffc9cf !important; }
 }
@@ -229,7 +217,7 @@
   :root, body { font-family: "Instrument Sans", "Segoe UI", sans-serif !important; }
   hr { border: 0 !important; height: 1px !important; background: linear-gradient(90deg, transparent, #ffffff3d 18%, #ffffff3d 82%, transparent) !important; }
   /* the same round boxes as in the window */
-  :root { --border-radius-small: 12px !important; --border-radius-medium: 16px !important; --border-radius-large: 22px !important; --button-border-radius: 999px !important; --input-border-radius: 999px !important; --box-border-radius: 22px !important; --card-border-radius: 22px !important; }
+  :root { --border-radius-small: 9px !important; --border-radius-medium: 14px !important; --border-radius-large: 18px !important; --button-border-radius: 999px !important; --input-border-radius: 999px !important; --box-border-radius: 18px !important; --card-border-radius: 18px !important; }
   button:not(.close, [role="tab"]), input:is([type="text"], [type="search"], [type="number"], :not([type])), menulist, select { border-radius: 999px !important; }
   .category, .card, .addon.card, setting-group, groupbox { border-radius: 18px !important; }
 }

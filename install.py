@@ -21,6 +21,7 @@ BACKUP = ".before-spatium"
 KEEP = Path("spatium/config.js")  # belongs to the user once it exists
 MARK = "// Spatium: lets Zen read the chrome folder"
 EXTRA = ("spatium-theme.css", "spatium-icons.css", "spatium-browser.css")  # loaded by userChrome.css
+OLD = ("dots.css", "dots.js", "galaxy.svg", "shared.js", "universe.js")  # in the spatium folder until 2.0
 PREF = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
 MENU_MARK = "// Spatium: draws the menus itself, in place of the grey glass of Windows"
 MENU_PREF = 'user_pref("widget.windows.mica.popups", 0);'
@@ -75,6 +76,12 @@ def install(profile, apply):
             shutil.copy2(target, backup)
             print(f"  kept your old {name.name} as {backup.name}")
         shutil.copy2(source, target)
+    for name in OLD:
+        if (chrome / "spatium" / name).is_file():
+            changes += 1
+            print(("  remove " if apply else "  would remove ") + f"spatium/{name}, which is no longer used")
+            if apply:
+                (chrome / "spatium" / name).unlink()
     user_js = profile / "user.js"
     for mark, pref, what in SETTINGS:
         if pref in read(user_js):

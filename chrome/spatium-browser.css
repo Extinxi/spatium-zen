@@ -9,12 +9,11 @@
 
 /* ---------- 1. Letters, colours and bubbles ---------- */
 @font-face { font-family: "Instrument Sans"; font-weight: 400 600; src: url("spatium/instrument-sans.woff2") format("woff2"); }
+/* colours, corners and timings come from the tokens at the top of spatium-theme.css */
 :root {
-  --ex-bg: #050506 !important;
-  --ex-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
   --bubble: linear-gradient(165deg, #2a2a2f, #151518 70%);          /* what you point at, or have open */
   --bubble-soft: linear-gradient(165deg, #1b1b1f, #0e0e10 70%);     /* at rest */
-  --bubble-edge: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff1a;
+  --bubble-edge: inset 0 1px 0 var(--ex-line), inset 0 0 0 1px var(--ex-active);
 }
 #navigator-toolbox, #urlbar, menupopup, panel, tooltip, findbar, notification-message, #zen-toast-container, dialog { font-family: "Instrument Sans", "Segoe UI", sans-serif !important; }
 
@@ -84,12 +83,12 @@
 #context_zenSplitTabs, #context_moveTabToSplitView, #context-zenSplitLink { --line: var(--line-split); }
 #context_openTabInWindow, #context-openlink, #placesContext_open\:newwindow { --line: var(--line-window); }
 #context-openlinkprivate, #placesContext_open\:newprivatewindow { --line: var(--line-mask); }
-#context_moveTabToGroup, #context_moveTabToNewGroup, #context_zen-move-tab-to-folder, #context_zenFolderNewSubfolder, #zen-context-menu-new-folder, #zen-context-menu-new-folder-toolbar, #placesContext_showInFolder { --line: var(--line-folder); }
-#context_zenShareSplitView, #context_zenShareWorkspace, #context_zenShareFolder, #context-share-url { --line: var(--line-share); }
-#context_unloadTab, #context_zenUnloadTab, #context_zenFolderUnloadAll, #context_zenUnloadWorkspace, #context_zenUnloadAllOtherWorkspace { --line: var(--line-moon); }
+#context_moveTabToGroup, #context_moveTabToNewGroup, #context_zenFolderNewSubfolder, #zen-toolbar-context-new-folder, #zen-context-menu-new-folder-toolbar, #placesContext_showInFolder { --line: var(--line-folder); }
+#context_zenShareSplitView, #context_zenShareWorkspace, #context_zenShareFolder, #context_shareSelectedTabs { --line: var(--line-share); }
+#context_unloadTab, #context_zenFolderUnloadAll, #context_zenUnloadWorkspace, #context_zenUnloadAllOtherWorkspace { --line: var(--line-moon); }
 #context-savepage, #context-saveimage, #context-savelink { --line: var(--line-save); }
 #context-searchselect { --line: var(--line-search); }
-#context-translate-selection, #context-translate { --line: var(--line-translate); }
+#context-translate-selection { --line: var(--line-translate); }
 #context-viewsource, #context-inspect, #context-viewpartialsource-selection { --line: var(--line-code); }
 #context-print-selection { --line: var(--line-print); }
 #context-viewimage, #context_zenEditWorkspaceIcon, #context_zenFolderChangeIcon { --line: var(--line-image); }
@@ -108,15 +107,15 @@
 
 /* ---------- 3. Symbols ---------- */
 :is(#back-button, #forward-button, #reload-button, #stop-button, #PanelUI-menu-button, #zen-toggle-compact-mode, #zen-create-new-button, #tabs-newtab-button, #vertical-tabs-newtab-button, .zen-workspaces-actions, #unified-extensions-button, #zen-library-button, #downloads-button, #library-button, #sidebar-button, #history-panelmenu, #bookmarks-menu-button, #star-button-box, #star-button, #fullscreen-button, #preferences-button, #print-button, #find-button, .zen-workspace-close-unpinned-tabs-button, #zen-media-playpause-button, #zen-media-nexttrack-button, #zen-media-previoustrack-button, #zen-media-close-button, #zen-media-mute-button, #zen-media-focus-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-zen-unsynced-window-button, #appMenu-new-zen-little-window-button, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-zoomReduce-button2, #appMenu-zoomEnlarge-button2, #appMenu-fullscreen-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2) { list-style-image: var(--line) !important; }
-:is(#back-button, #forward-button, #reload-button, #stop-button, #PanelUI-menu-button, #zen-toggle-compact-mode, #zen-create-new-button, #tabs-newtab-button, #vertical-tabs-newtab-button, .zen-workspaces-actions, #unified-extensions-button, #zen-library-button, #downloads-button, #library-button, #sidebar-button, #history-panelmenu, #bookmarks-menu-button, #star-button-box, #star-button, #fullscreen-button, #preferences-button, #print-button, #find-button, .zen-workspace-close-unpinned-tabs-button, #zen-media-playpause-button, #zen-media-nexttrack-button, #zen-media-previoustrack-button, #zen-media-close-button, #zen-media-mute-button, #zen-media-focus-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-zen-unsynced-window-button, #appMenu-new-zen-little-window-button, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-zoomReduce-button2, #appMenu-zoomEnlarge-button2, #appMenu-fullscreen-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2) .toolbarbutton-icon { transition: scale 0.28s var(--ex-spring), filter 0.25s, opacity 0.2s !important; }
+:is(#back-button, #forward-button, #reload-button, #stop-button, #PanelUI-menu-button, #zen-toggle-compact-mode, #zen-create-new-button, #tabs-newtab-button, #vertical-tabs-newtab-button, .zen-workspaces-actions, #unified-extensions-button, #zen-library-button, #downloads-button, #library-button, #sidebar-button, #history-panelmenu, #bookmarks-menu-button, #star-button-box, #star-button, #fullscreen-button, #preferences-button, #print-button, #find-button, .zen-workspace-close-unpinned-tabs-button, #zen-media-playpause-button, #zen-media-nexttrack-button, #zen-media-previoustrack-button, #zen-media-close-button, #zen-media-mute-button, #zen-media-focus-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-zen-unsynced-window-button, #appMenu-new-zen-little-window-button, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-zoomReduce-button2, #appMenu-zoomEnlarge-button2, #appMenu-fullscreen-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2) .toolbarbutton-icon { transition: scale var(--ex-fast) var(--ex-ease), rotate var(--ex-fast) var(--ex-ease), filter var(--ex-fast), opacity var(--ex-fast) !important; }
 #navigator-toolbox toolbarbutton:hover:not([disabled]) .toolbarbutton-icon,
 .subviewbutton:hover:not([disabled]) > .toolbarbutton-icon { scale: 1.12 !important; filter: drop-shadow(0 0 6px #ffffff70) !important; }
 #navigator-toolbox toolbarbutton:active:not([disabled]) .toolbarbutton-icon { scale: 0.88 !important; }
 #reload-button:active .toolbarbutton-icon { rotate: 90deg !important; }
 #navigator-toolbox .toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { border-radius: 999px !important; }
 #navigator-toolbox .toolbarbutton-1:is(:hover, [open]):not([disabled]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
-.tab-close-button { list-style-image: var(--line-close) !important; border-radius: 999px !important; transition: scale 0.25s var(--ex-spring) !important; }
-.tab-close-button:hover { scale: 1.15 !important; background: #ffffff24 !important; }
+.tab-close-button { list-style-image: var(--line-close) !important; border-radius: 999px !important; transition: scale var(--ex-fast) var(--ex-ease) !important; }
+.tab-close-button:hover { scale: 1.15 !important; background: var(--ex-active) !important; }
 
 /* ---------- 4. Menus and boxes ---------- */
 /* a round box with a piece of the sky in it. Menus also have the galaxy far away in the lower corner. A style from here does not
@@ -124,8 +123,8 @@
 menupopup, panel:not(#zen-split-view-actions) {
   --panel-background-color: var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #1a1a1e, #08080a 60%) !important;
   --background-color-canvas: #0c0c0e !important;
-  --panel-border-color: #ffffff2e !important;
-  --panel-border-radius: calc(20px * var(--zen-squircle-value, 1)) !important;
+  --panel-border-color: var(--ex-line) !important;
+  --panel-border-radius: calc(var(--ex-r-l) * var(--zen-squircle-value, 1)) !important;
 }
 menupopup {
   --panel-padding: 7px !important;
@@ -133,13 +132,13 @@ menupopup {
 }
 menupopup menuseparator { border: 0 !important; height: 1px !important; min-height: 1px !important; margin: 6px 14px !important; padding: 0 !important; appearance: none !important; background: linear-gradient(90deg, transparent, #ffffff3d 18%, #ffffff3d 82%, transparent) !important; }
 menupopup menuseparator::before { display: none !important; }
-menupopup > :is(menuitem, menu) { border-radius: 13px !important; margin: 1px 0 !important; min-height: 32px !important; text-shadow: 0 0 5px #000, 0 0 3px #000; }
+menupopup > :is(menuitem, menu) { border-radius: var(--ex-r-m) !important; margin: 1px 0 !important; min-height: 32px !important; text-shadow: 0 0 5px #000, 0 0 3px #000; }
 menupopup > :is(menuitem, menu)[disabled="true"] { opacity: 0.45 !important; }
-menupopup :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([disabled="true"]) { outline: none !important; border-radius: 13px !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
+menupopup :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([disabled="true"]) { outline: none !important; border-radius: var(--ex-r-m) !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
 /* every line in the menus of pages, tabs, spaces and folders starts with its symbol, or with a small moon */
 :where(menupopup > :is(menuitem, menu)) { --line: radial-gradient(circle at 40% 35%, #ffffffc4 1px, #8b8b93c4 2.2px, transparent 3px); }
 :is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):not([type], [image], .menuitem-iconic) { background: var(--line) 12px 50% / 17px 17px no-repeat !important; padding-inline-start: 40px !important; }
-:is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):not([type], [image], .menuitem-iconic) > :is(.menu-icon, .menu-iconic-left, .menu-iconic-icon) { display: none !important; }
+:is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):not([type], [image], .menuitem-iconic) > .menu-icon { display: none !important; }
 :is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([type], [image], .menuitem-iconic, [disabled="true"]) { background: var(--line) 11px 50% / 19px 19px no-repeat, var(--bubble) !important; }
 /* the row of four at the top of a page's menu */
 #context-navigation { background: none !important; padding: 0 0 2px !important; }
@@ -147,48 +146,48 @@ menupopup :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([disabled
 #context-navigation > menuitem:is(:hover, [_moz-menuactive="true"]):not([disabled="true"]) { background: var(--bubble) !important; }
 /* the main menu and the other boxes that open from a button */
 .subviewbutton > .toolbarbutton-icon, .panel-banner-item > .toolbarbutton-icon { width: 17px !important; height: 17px !important; } /* the symbols have no size of their own */
-:is(.addon-banner-item, .panel-banner-item, .fxa-menu-header, #appMenu-fxa-status2, .panel-info-button) { border-radius: 15px !important; corner-shape: round !important; }
-#appMenu-fxa-sign-in-promo { background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; border: 0 !important; border-radius: 15px !important; corner-shape: round !important; }
-zen-sidebar-notification { border-radius: 18px !important; corner-shape: round !important; --zen-sidebar-notification-bg: var(--bubble-soft) !important; --zen-sidebar-notification-outline: 1px solid #ffffff2b !important; }
-.subviewbutton { border-radius: 13px !important; min-height: 34px !important; }
+:is(.addon-banner-item, .panel-banner-item, .fxa-menu-header, #appMenu-fxa-status2, .panel-info-button) { border-radius: var(--ex-r-m) !important; corner-shape: round !important; }
+#appMenu-fxa-sign-in-promo { background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; border: 0 !important; border-radius: var(--ex-r-m) !important; corner-shape: round !important; }
+zen-sidebar-notification { border-radius: var(--ex-r-l) !important; corner-shape: round !important; --zen-sidebar-notification-bg: var(--bubble-soft) !important; --zen-sidebar-notification-outline: 1px solid var(--ex-line) !important; }
+.subviewbutton { border-radius: var(--ex-r-m) !important; min-height: 34px !important; }
 .subviewbutton:is(:hover, [open]):not([disabled]) { background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
 panel toolbarseparator { background: linear-gradient(90deg, transparent, #ffffff3d 18%, #ffffff3d 82%, transparent) !important; border: 0 !important; border-image: none !important; height: 1px !important; min-height: 1px !important; padding: 0 !important; margin: 6px 14px !important; }
-tooltip { border-radius: 12px !important; padding: 6px 11px !important; background: #111113 !important; border-color: #ffffff2e !important; }
-findbar { border-radius: 18px !important; background: var(--bubble-soft) !important; box-shadow: var(--bubble-edge) !important; border: 0 !important; }
+tooltip { border-radius: var(--ex-r-s) !important; padding: 6px 11px !important; background: var(--ex-panel) !important; border-color: var(--ex-line) !important; }
+findbar { border-radius: var(--ex-r-l) !important; background: var(--bubble-soft) !important; box-shadow: var(--bubble-edge) !important; border: 0 !important; }
 .findbar-textbox { border-radius: 999px !important; padding-inline: 12px !important; }
-notification-message { border-radius: 18px !important; }
+notification-message { border-radius: var(--ex-r-l) !important; }
 .zen-toast { border-radius: 999px !important; background: var(--bubble-soft) !important; box-shadow: var(--bubble-edge) !important; }
-.dialogBox { border-radius: 24px !important; }
+.dialogBox { border-radius: var(--ex-r-l) !important; }
 
 /* ---------- 5. Tabs ---------- */
-.tabbrowser-tab .tab-background { border-radius: 15px !important; transition: box-shadow 0.2s, background-color 0.2s !important; }
+.tabbrowser-tab .tab-background { border-radius: var(--ex-r-m) !important; transition: box-shadow var(--ex-fast), background-color var(--ex-fast) !important; }
 .tabbrowser-tab:not([zen-essential]):hover .tab-background { background: var(--bubble-soft) !important; box-shadow: var(--bubble-edge) !important; }
 .tabbrowser-tab:not([zen-essential]):is([selected], [visuallyselected]) .tab-background { background: var(--bubble) !important; box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px #ffffff38 !important; outline: none !important; }
-.tab-icon-stack { transition: scale 0.3s var(--ex-spring) !important; }
+.tab-icon-stack { transition: scale var(--ex-fast) var(--ex-ease) !important; }
 .tabbrowser-tab:hover .tab-icon-stack { scale: 1.12 !important; }
 .tabbrowser-tab:active .tab-icon-stack { scale: 0.92 !important; }
-.tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background { background: var(--bubble-soft) !important; border-color: #ffffff24 !important; border-radius: 18px !important; box-shadow: inset 0 1px 0 #ffffff1f !important; }
-.tabbrowser-tab[zen-essential="true"]:is(:hover, [visuallyselected]) > .tab-stack > .tab-background { background: var(--bubble) !important; border-color: #ffffff52 !important; }
+.tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background { background: var(--bubble-soft) !important; border-color: #ffffff24 !important; border-radius: var(--ex-r-l) !important; box-shadow: inset 0 1px 0 #ffffff1f !important; }
+.tabbrowser-tab[zen-essential="true"]:is(:hover, [visuallyselected]) > .tab-stack > .tab-background { background: var(--bubble) !important; border-color: var(--ex-line-strong) !important; }
 .pinned-tabs-container-separator toolbarbutton { background: none !important; }
 .pinned-tabs-container-separator toolbarseparator { background: linear-gradient(90deg, transparent, #ffffff4d 18%, #ffffff4d 82%, transparent) !important; height: 1px !important; }
-.zen-media-card { border-radius: 18px !important; background: var(--bubble-soft) !important; outline: 0 !important; box-shadow: var(--bubble-edge) !important; }
+.zen-media-card { border-radius: var(--ex-r-l) !important; background: var(--bubble-soft) !important; outline: 0 !important; box-shadow: var(--bubble-edge) !important; }
 
 /* ---------- 6. Address bar ---------- */
 #urlbar .urlbar-background, #urlbar[zen-floating-urlbar="true"] .urlbar-background, #urlbar[breakout-extend] .urlbar-background {
   background: var(--bubble-soft) !important;
-  outline: 1px solid #ffffff2b !important;
-  border-radius: 18px !important;
+  outline: 1px solid var(--ex-line) !important;
+  border-radius: var(--ex-r-l) !important;
   box-shadow: inset 0 1px 0 #ffffff1f !important;
 }
-#urlbar:is([breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { border-radius: 24px !important; background: var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #17171a, #08080a 60%) !important; }
-#urlbar:hover .urlbar-background, #urlbar:is([open], [breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { outline-color: #ffffff5c !important; }
+#urlbar:is([breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { border-radius: var(--ex-r-l) !important; background: var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #17171a, #08080a 60%) !important; }
+#urlbar:hover .urlbar-background, #urlbar:is([open], [breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { outline-color: var(--ex-line-strong) !important; }
 #identity-icon { list-style-image: var(--line-search) !important; }
-.urlbarView-row { border-radius: 15px !important; }
+.urlbarView-row { border-radius: var(--ex-r-m) !important; }
 .urlbarView-row > .urlbarView-row-inner { background: none !important; }
-.urlbarView-row:is(:hover, [selected]) { border-radius: 15px !important; outline: none !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
+.urlbarView-row:is(:hover, [selected]) { border-radius: var(--ex-r-m) !important; outline: none !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
 
 /* ---------- 7. The sidebar, its sky and its galaxy ---------- */
-#navigator-toolbox { background: var(--spatium-sky) 0 0 / 420px 420px #050506 !important; animation: none !important; isolation: isolate !important; }
+#navigator-toolbox { background: var(--spatium-sky) 0 0 / 420px 420px var(--ex-bg) !important; isolation: isolate !important; }
 #navigator-toolbox::before {
   content: "" !important;
   display: block !important;
@@ -203,16 +202,19 @@ notification-message { border-radius: 18px !important; }
   opacity: 0.34 !important;
   transform: perspective(900px) rotateX(56deg) rotateZ(0deg) !important;
   animation: spatium-turn 240s linear infinite !important;
-  transition: opacity 0.8s !important;
+  transition: opacity var(--ex-fast) !important;
 }
 #navigator-toolbox:hover::before { opacity: 0.62 !important; }
+/* a window you are not using costs nothing */
+#navigator-toolbox:-moz-window-inactive::before { animation-play-state: paused !important; }
 @keyframes spatium-turn { to { transform: perspective(900px) rotateX(56deg) rotateZ(-360deg); } }
-.zen-workspace-icon, .zen-current-workspace-indicator-icon { transition: scale 0.3s var(--ex-spring) !important; }
+.zen-workspace-icon, .zen-current-workspace-indicator-icon { transition: scale var(--ex-fast) var(--ex-ease) !important; }
 #zen-workspaces-button toolbarbutton:hover .zen-workspace-icon { scale: 1.25 !important; }
 #zen-sidebar-splitter { background: linear-gradient(transparent, #ffffff80 15%, #ffffff80 85%, transparent) 50% 0 / 1px 100% no-repeat !important; }
 
 /* ---------- 8. Less movement ---------- */
 @media (prefers-reduced-motion: reduce) {
   #navigator-toolbox::before { animation: none !important; }
-  .toolbarbutton-icon, .tab-icon-stack { transition: none !important; }
+  .toolbarbutton-icon, .tab-icon-stack, .tab-close-button, .zen-workspace-icon, .zen-current-workspace-indicator-icon, #navigator-toolbox::before, .tabbrowser-tab .tab-background { transition: none !important; }
+  .toolbarbutton-icon, .tab-icon-stack, .tab-close-button, .zen-workspace-icon { scale: none !important; rotate: none !important; }
 }

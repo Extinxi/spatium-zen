@@ -8,49 +8,34 @@
 <h1 align="center">Spatium</h1>
 <p align="center">A black space theme for <a href="https://zen-browser.app">Zen Browser</a>, with a start page where every folder is a planet.</p>
 
-![The start page in the look Spatium for Zen: nine planets made of dots circle the clock and the search bar](docs/assets/dots-home.jpg)
+![The start page: nine planets made of dots circle the clock and the search bar in a galaxy](docs/assets/home.jpg)
 
 ## What it is
 
 Spatium has two parts:
 
 - **A theme.** The whole browser is black with white text: sidebar, tabs, menus, split view, settings and error pages. Menus, tabs and buttons are smooth, round bubbles with clear symbols. There are stars in the menus and the sidebar, and a small galaxy turns at the bottom.
-- **A start page.** Every folder is a planet that circles the clock. Click one and its links become moons.
+- **A start page.** Every folder is a planet that circles the clock in a galaxy you can fly around in. Click a planet and its links become moons.
 
-The start page has two looks. You choose with one word in `config.js`:
-
-| Spatium for Zen, `style: "dots"` | Spatium Classic, `style: "classic"` |
+| Turn it and fly away from it | An open folder |
 | --- | --- |
-| ![Planets made of dots](docs/assets/dots-home.jpg) | ![Planets with ground and clouds](docs/assets/home.jpg) |
-| Everything is dots: planets, clock, names and galaxy. Point at a planet and it becomes a symbol | Planets with ground, clouds and craters, with capital letters |
+| ![The galaxy seen from above and from farther away](docs/assets/away.jpg) | ![A large planet with its links as moons](docs/assets/folder.jpg) |
 
 It comes as a base plate: the folders are called Folder 1, Folder 2 and so on, with example links. You fill in your own names and websites in one file.
 
-The planets are calculated, not drawn from pictures:
+- **Made of dots.** Planets, rings, the clock, the galaxy and the dust in the air are tens of thousands of loose dots. Move your mouse over them and it brushes them along, and they drift back. Stars are too far away for that. Everything you read is sharp text.
+- **Planets that answer.** Point at a planet and its dots gather into a symbol you choose, ring included.
+- **Free to look around.** Drag to turn the galaxy, scroll to fly closer or away. Scroll towards a planet to land on it. **Back**, Esc or any letter brings you home.
+- **A search bar that knows your links.** Type a few letters and your own links show under it, while their planets take shape. Enter searches the web, or opens an address like `example.com`.
+- **Works from the keyboard.** Alt and a number opens a folder, a number opens a link in it, and the arrow keys go from link to link. A middle click opens a link in a new tab.
+- **Quiet when you want it.** Nothing is drawn while the tab is hidden or another program is in front. The settings wheel in the corner has switches for motion and shooting stars.
+- **Fits your window.** The path adapts to tall, wide and split windows, so no planet covers the clock or the search bar.
 
-- **Depth.** You look down on planets close by and see far ones from the side, so their rings open and close as they travel. The closest are about three and a half times as large as the farthest.
-- **Light and shadow.** Planets turn and have a night side. Rings and moons cast shadows, and clouds move above the ground.
-- **A flight to every folder.** Click a planet and you fly to it, while the others slide past.
-- **A living sky.** A galaxy turns slowly behind it all, with small shooting stars now and then. The sky has as many stars as a dark night, most of them very faint. With the dots, you can drag or scroll to send the planets around.
-- **Quiet when you want it.** Everything stops as soon as you click away or change tabs. The settings wheel in the corner has switches for motion and shooting stars.
-- **Fits your window.** The path adapts to tall, wide and split windows.
-- **Clock, date and search bar.** You choose the search engine, whether a search opens in a new tab, and the language of the date, Latin included. Planets and folders also work with only the keyboard.
-
-It is made to run at your screen's own frame rate.
-
-Spatium Classic:
-
-| Pointing at a planet | An open folder |
-| --- | --- |
-| ![A planet and its ring with a white outline](docs/assets/outline.jpg) | ![A large planet with two moons and a row of links](docs/assets/folder.jpg) |
-
-| Zen's settings | A tall window |
-| --- | --- |
-| ![Zen's settings window in black](docs/assets/settings.jpg) | <img src="docs/assets/tall.jpg" alt="The start page in a tall window" width="300"> |
+It runs at your screen's own frame rate. A computer that can't keep up gets fewer dots.
 
 ## Set it up
 
-You need Zen Browser. Spatium was tested with Zen 1.27.1b.
+You need Zen Browser. Spatium was tested with Zen 1.28b.
 
 ### With the installer
 
@@ -93,13 +78,13 @@ Edit `chrome/spatium/config.js` in your profile with any text editor. It is the 
 },
 ```
 
-There are nine kinds of planets. The file explains every setting, including the look, a symbol for each folder, the search engine, the texts and the language of the date.
+There are nine kinds of planets. The file explains every setting, including a symbol for each folder, the search engine, the texts and the language of the date.
 
 Your folders and links stay on your computer. The page sends nothing anywhere, apart from what you type in the search bar.
 
 ## Update or remove
 
-- **Update:** download the new version and run `python install.py --apply`. Your `config.js` is never overwritten. By hand, copy everything except `config.js`. If yours is from before 1.3, you keep Spatium Classic. To get the new look, add the line `style: "dots",` under `SPATIUM.settings = {`.
+- **Update:** download the new version and run `python install.py --apply`. Your `config.js` is never overwritten. By hand, copy everything except `config.js`. The older look with ground and clouds, Spatium Classic, is in [version 1.5.0](https://github.com/Extinxi/spatium-zen/releases/tag/v1.5.0).
 - **Remove:** run `python install.py --remove`. It puts your old theme back and saves your links. By hand, delete `userChrome.css`, `userContent.css`, the three `spatium-*.css` files and the `spatium` folder.
 
 ## What it changes on websites
@@ -108,7 +93,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 | Site | Change |
 | --- | --- |
-| DuckDuckGo | A galaxy behind the results |
+| DuckDuckGo | Stars behind the results |
 | Gmail | Turned black. Delete this block if you use Gmail's own dark theme, or it turns white |
 | Discord | With the channel list closed, the mute, deafen and settings buttons are stacked so they don't cover the message box |
 | YouTube | In the narrow menu, the icons are in one line and no arrows lie on top of them. Also works with the "mini guide" of the add-on Zen Internet |
@@ -118,10 +103,11 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 | Checked | How |
 | --- | --- |
-| Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.27.1b on Windows and Linux |
+| Menus, panels, settings and nine built-in pages have no white areas or unreadable text | Automatic, in Zen 1.28b on Windows |
 | Every planet and its ring can be clicked, and folders open and close | Automatic, same version |
-| Everything stops when you click away, change tabs or turn motion off, and starts again | Automatic, same version |
-| No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn. Since 1.4 with both looks |
+| Everything stops when you change tabs or turn motion off, and starts again | Automatic, same version |
+| Dragging, scrolling, the keyboard and the search bar do what they should, and you always find back | Automatic, same version |
+| No planet or name covers the clock, the search bar or another planet in seven window shapes | Automatic, at 44 points of the turn |
 | The browser window's symbols and hover in menus and tabs | Looked at in pictures from Zen on Windows. The look of an open menu was checked on a copy, because Zen can't photograph its own menus |
 | The Discord fix | On the real site, in a Chromium browser |
 | The YouTube fix | On the real site without signing in, in a Chromium browser with Zen Internet's menu styles added, on a video page and the front page. In Zen on a stand-in page |
@@ -130,7 +116,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 You can run the checks yourself: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Known limits: in windows narrower than about 500 pixels some names can touch. Without a working graphics card the planets become plain grey balls in front of a still galaxy.
+Known limits: in windows narrower than about 500 pixels some names can touch. Without a working graphics card the planets become plain grey balls.
 
 ## Read more
 
