@@ -12,14 +12,14 @@
   html, body { background: #050506 !important; }
 }
 
-/* New tab and home page: black with stars */
+/* New tab and home page */
 @-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
   body {
     --newtab-background-color: #050506 !important;
     --newtab-background-color-secondary: #1e1e20 !important;
     --newtab-text-primary-color: #f2f2f0 !important;
     --newtab-text-secondary-color: #b3b7c1 !important;
-    background: #050506 url("spatium/stars.svg") !important;
+    background: #050506 !important;
     font-family: "Instrument Sans", "Segoe UI", sans-serif !important;
   }
 
@@ -28,10 +28,9 @@
   .search-wrapper input {
     background-color: rgba(30, 30, 32, 0.85) !important;
     border: 1px solid #ffffff24 !important;
-    border-radius: 8px !important;
+    border-radius: 999px !important;
     color: #f2f2f0 !important;
-    box-shadow: none !important;
-    backdrop-filter: blur(6px) !important;
+    box-shadow: 0 0 30px #ffffff14 !important;
   }
   .search-wrapper .search-handoff-button:hover,
   .search-wrapper input:focus {
@@ -114,9 +113,9 @@
 }
 
 
-/* DuckDuckGo: stars behind the results */
+/* DuckDuckGo: the same black */
 @-moz-document regexp("https://(www\\.)?duckduckgo\\.com/.*") {
-  html { background: #050506 url("spatium/stars.svg") fixed !important; }
+  html { background: #050506 !important; }
   body { background: transparent !important; }
 }
 
@@ -220,4 +219,14 @@
   :root { --border-radius-small: 9px !important; --border-radius-medium: 14px !important; --border-radius-large: 18px !important; --button-border-radius: 999px !important; --input-border-radius: 999px !important; --box-border-radius: 18px !important; --card-border-radius: 18px !important; }
   button:not(.close, [role="tab"]), input:is([type="text"], [type="search"], [type="number"], :not([type])), menulist, select { border-radius: 999px !important; }
   .category, .card, .addon.card, setting-group, groupbox { border-radius: 18px !important; }
+}
+
+/* ---------- Less of Firefox on Zen's own pages ---------- */
+@-moz-document url-prefix("about:") {
+  /* the foxes, warning signs and badges in grey */
+  img[src^="chrome:"], img[src^="resource:"], .logo, .illustration, .illustrated, .title { filter: grayscale(1) !important; }
+  /* the page you are on is a bubble, without the bar at its left */
+  :is(.category, [role="tab"]):is([selected], [aria-selected="true"])::before { display: none !important; }
+  /* a box you write in glows softly, as on the start page, instead of getting a thick ring */
+  input:is([type="text"], [type="search"], [type="number"], :not([type])):focus, search-textbox:focus-within { outline: 1px solid #ffffff70 !important; outline-offset: 0 !important; box-shadow: 0 0 24px #ffffff24 !important; }
 }

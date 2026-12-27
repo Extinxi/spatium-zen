@@ -2,13 +2,15 @@
 
 **Black, white and grey only.** Colour then belongs to the pages you visit. It also makes mistakes easy to see: anything grey, blue or white in the window is a part the theme has missed.
 
-**Nothing follows the pointer, but everything can be touched.** Earlier versions moved the universe with the mouse, or let the pointer leave a path through the dots. Both were distracting on a page you see many times a day. For a while nothing reacted at all, and then it felt like a picture. Now a moving pointer brushes the dots it passes, and they drift back.
+**Nothing follows the pointer.** Earlier versions moved the universe with the mouse, let the pointer leave a path, or let it brush things along. All of it was distracting on a page you see many times a day. What answers now is what you can click: a planet you point at becomes a button.
 
-**No haze and no glow.** A version with glowing gas looked richer, but it was smoky and made the names harder to read. The first release also had a glowing galaxy core and a slow comet. Both drew the eye to a blurry spot, so they are gone. Now the sky is crisp stars on black.
+**Smooth lines and no dots.** Until 3.0 planets, the clock and a galaxy were tens of thousands of dots. It was alive, and it was clutter. The search bar and the tabs, smooth and round, were the parts that looked right, so everything else now looks like them.
+
+**No haze and no stars.** A version with glowing gas was smoky and made the names harder to read. The first release also had a glowing galaxy core and a slow comet, and both drew the eye to a blurry spot. Stars are dots, so they went with the rest. What gives the room its depth is the orbits.
 
 **The layout is searched for, not listed.** Fixed sizes for "tall" and "wide" would fail in split view and small windows. The page tests its own layout and picks one that fits.
 
-**A room, not a picture.** Until 1.2 the planets were always seen from the same angle and looked like flat pictures going around in a circle. Now there is a camera. Rings open and close along the path, a planet at the front is much larger than one at the back, and you can turn the whole galaxy and fly through it.
+**A room, not a picture.** Until 1.2 the planets were always seen from the same angle and looked like flat pictures going around in a circle. Now there is a camera. Rings open and close along the path, a planet at the front is much larger than one at the back, and you can turn everything and fly through it.
 
 **It stops when you can't see it.** Movement you don't see only uses power. Until 2.0 it also stopped as soon as you clicked in the address bar, which is where you often are when a new tab opens, so the page mostly stood still.
 
@@ -22,6 +24,6 @@
 
 **Source-available, not open source.** You can read, use and change everything. Uploading it elsewhere, selling it, or calling it your own is not allowed.
 
-**Dots are for things, letters are for reading.** Planets, the galaxy and the clock are dots. Names, the date, the search bar, buttons and links are sharp. Version 1.4 wrote every word in dots and drew the browser's symbols in them too, and they were harder to read.
+**Lines for things, letters for reading.** Version 1.4 wrote every word in dots and drew the browser's symbols in them too, and they were harder to read. Names, the date, the search bar, buttons and links are plain text.
 
 **One look.** Until 1.5 there was a second one, Spatium Classic, with planets that had ground and clouds. Everything had to be made and tested twice, and the two didn't belong together. It is still there in version 1.5.0.

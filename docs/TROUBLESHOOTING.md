@@ -26,4 +26,4 @@ python install.py --apply --profile "C:\path\to\the\profile"
 
 **I flew away and can't find back.** Press Esc, or the button Back in the upper left corner.
 
-**The movement isn't smooth.** The page takes away dots by itself when a computer can't keep up. Check that hardware acceleration is on in Zen's settings. If the computer is busy with something heavy, turn off Motion with the settings wheel.
+**The movement isn't smooth.** The page makes its picture coarser by itself when a computer can't keep up. Check that hardware acceleration is on in Zen's settings. If the computer is busy with something heavy, turn off Motion with the settings wheel.

@@ -28,10 +28,10 @@ for link in re.findall(r'url: "([^"]+)"', (page / "config.js").read_text(encodin
     if not re.fullmatch(r"https://example\.(com|org|net)/", link):
         problems.append(f"config.js: {link} is not an example link")
 
-# a moving pointer brushes everything made of dots, but never the stars: they are too far away to touch
-sky = (page / "sky.js").read_text(encoding="utf-8")
-if "brushed(" in sky.split("const starProgram")[1].split("`);")[0] or sky.count("brushed(") != 2:
-    problems.append("sky.js: the pointer must move the dust and not the stars")
+# nothing on the start page is made of dots: only lines and surfaces are drawn
+for file in page.glob("*.js"):
+    if re.search(r"gl\.POINTS|gl_PointSize", file.read_text(encoding="utf-8")):
+        problems.append(f"{file.name}: draws dots")
 
 for doc in ROOT.glob("**/*.md"):
     for link in re.findall(r'\]\(([^)#\s]+)|(?:src|srcset)="([^"]+)"', doc.read_text(encoding="utf-8")):

@@ -1,10 +1,10 @@
 /**
  * spatium-browser.css: the look of the start page for the browser window itself. userChrome.css loads it, together with
- * spatium-icons.css, which holds the symbols and the sky. It is loaded after spatium-theme.css, so it wins over it. Take those two lines out of userChrome.css to get the plain black theme.
+ * spatium-icons.css, which holds the symbols. It is loaded after spatium-theme.css, so it wins over it. Take those two lines out of userChrome.css to get the plain black theme.
  *
- * What you read or press is sharp and lies on smooth, round bubbles. Dots are only what is far away: the stars and the galaxy behind it.
+ * Everything is smooth and round, and what you point at becomes a bubble of glass. Nothing is made of dots.
  *   1. Letters, colours and bubbles   2. Which symbol belongs where   3. Symbols   4. Menus and boxes   5. Tabs
- *   6. Address bar                    7. The sidebar, its sky and its galaxy        8. Less movement
+ *   6. Address bar                    7. The sidebar        8. The top of the window        9. Less movement
  */
 
 /* ---------- 1. Letters, colours and bubbles ---------- */
@@ -13,6 +13,7 @@
 :root {
   --bubble: linear-gradient(165deg, #2a2a2f, #151518 70%);          /* what you point at, or have open */
   --bubble-soft: linear-gradient(165deg, #1b1b1f, #0e0e10 70%);     /* at rest */
+  --glass: linear-gradient(165deg, #1a1a1e, #08080a 60%);           /* menus and boxes */
   --bubble-edge: inset 0 1px 0 var(--ex-line), inset 0 0 0 1px var(--ex-active);
 }
 #navigator-toolbox, #urlbar, menupopup, panel, tooltip, findbar, notification-message, #zen-toast-container, dialog { font-family: "Instrument Sans", "Segoe UI", sans-serif !important; }
@@ -118,25 +119,22 @@
 .tab-close-button:hover { scale: 1.15 !important; background: var(--ex-active) !important; }
 
 /* ---------- 4. Menus and boxes ---------- */
-/* a round box with a piece of the sky in it. Menus also have the galaxy far away in the lower corner. A style from here does not
+/* a round box of dark glass. A style from here does not
    reach the box inside a menu, so this goes through the names Zen reads itself. Zen divides the roundness by its own number. */
 menupopup, panel:not(#zen-split-view-actions) {
-  --panel-background-color: var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #1a1a1e, #08080a 60%) !important;
+  --panel-background-color: var(--glass) !important;
   --background-color-canvas: #0c0c0e !important;
   --panel-border-color: var(--ex-line) !important;
   --panel-border-radius: calc(var(--ex-r-l) * var(--zen-squircle-value, 1)) !important;
 }
-menupopup {
-  --panel-padding: 7px !important;
-  --panel-background-color: linear-gradient(#0c0c0ea6, #0c0c0ea6), var(--spatium-galaxy) right -70px bottom -80px / 210px 210px no-repeat, var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #1a1a1e, #08080a 60%) !important;
-}
+menupopup { --panel-padding: 7px !important; }
 menupopup menuseparator { border: 0 !important; height: 1px !important; min-height: 1px !important; margin: 6px 14px !important; padding: 0 !important; appearance: none !important; background: linear-gradient(90deg, transparent, #ffffff3d 18%, #ffffff3d 82%, transparent) !important; }
 menupopup menuseparator::before { display: none !important; }
-menupopup > :is(menuitem, menu) { border-radius: var(--ex-r-m) !important; margin: 1px 0 !important; min-height: 32px !important; text-shadow: 0 0 5px #000, 0 0 3px #000; }
+menupopup > :is(menuitem, menu) { border-radius: var(--ex-r-m) !important; margin: 1px 0 !important; min-height: 32px !important; }
 menupopup > :is(menuitem, menu)[disabled="true"] { opacity: 0.45 !important; }
 menupopup :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([disabled="true"]) { outline: none !important; border-radius: var(--ex-r-m) !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
-/* every line in the menus of pages, tabs, spaces and folders starts with its symbol, or with a small moon */
-:where(menupopup > :is(menuitem, menu)) { --line: radial-gradient(circle at 40% 35%, #ffffffc4 1px, #8b8b93c4 2.2px, transparent 3px); }
+/* every line in the menus of pages, tabs, spaces and folders starts with its symbol. One without a symbol only has the room for it. */
+:where(menupopup > :is(menuitem, menu)) { --line: none; }
 :is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):not([type], [image], .menuitem-iconic) { background: var(--line) 12px 50% / 17px 17px no-repeat !important; padding-inline-start: 40px !important; }
 :is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):not([type], [image], .menuitem-iconic) > .menu-icon { display: none !important; }
 :is(#contentAreaContextMenu, #tabContextMenu, #toolbar-context-menu, #zenWorkspaceMoreActions, #zenFolderActions, #placesContext) > :is(menuitem, menu):is(:hover, [_moz-menuactive="true"]):not([type], [image], .menuitem-iconic, [disabled="true"]) { background: var(--line) 11px 50% / 19px 19px no-repeat, var(--bubble) !important; }
@@ -179,42 +177,71 @@ notification-message { border-radius: var(--ex-r-l) !important; }
   border-radius: var(--ex-r-l) !important;
   box-shadow: inset 0 1px 0 #ffffff1f !important;
 }
-#urlbar:is([breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { border-radius: var(--ex-r-l) !important; background: var(--spatium-sky) 0 0 / 420px 420px, linear-gradient(165deg, #17171a, #08080a 60%) !important; }
+#urlbar:is([breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { border-radius: var(--ex-r-l) !important; background: var(--glass) !important; box-shadow: inset 0 1px 0 #ffffff1f, 0 12px 40px #000000b0 !important; }
 #urlbar:hover .urlbar-background, #urlbar:is([open], [breakout-extend], [zen-floating-urlbar="true"]) .urlbar-background { outline-color: var(--ex-line-strong) !important; }
 #identity-icon { list-style-image: var(--line-search) !important; }
 .urlbarView-row { border-radius: var(--ex-r-m) !important; }
 .urlbarView-row > .urlbarView-row-inner { background: none !important; }
 .urlbarView-row:is(:hover, [selected]) { border-radius: var(--ex-r-m) !important; outline: none !important; background: var(--bubble) !important; box-shadow: var(--bubble-edge) !important; }
 
-/* ---------- 7. The sidebar, its sky and its galaxy ---------- */
-#navigator-toolbox { background: var(--spatium-sky) 0 0 / 420px 420px var(--ex-bg) !important; isolation: isolate !important; }
-#navigator-toolbox::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  z-index: -1 !important;
-  left: 7% !important;
-  bottom: 0 !important;
-  width: 86% !important;   /* it must stay inside the sidebar */
-  aspect-ratio: 1 !important;
-  pointer-events: none !important;
-  background: var(--spatium-galaxy) center / contain no-repeat !important;
-  opacity: 0.34 !important;
-  transform: perspective(900px) rotateX(56deg) rotateZ(0deg) !important;
-  animation: spatium-turn 240s linear infinite !important;
-  transition: opacity var(--ex-fast) !important;
+/* ---------- 7. The sidebar ---------- */
+#navigator-toolbox { background: linear-gradient(90deg, #0b0b0d, var(--ex-bg)) !important; }
+/* the one that slides in over the page is one round pane of glass, with a little air around it */
+:root[zen-compact-mode="true"]:not([customizing]) #navigator-toolbox { background: none !important; outline: 0 !important; }
+:root[zen-compact-mode="true"] #navigator-toolbox .zen-toolbar-background {
+  background: var(--glass) !important;
+  border-radius: var(--ex-r-l) !important;
+  corner-shape: round !important;
+  box-shadow: 0 12px 40px #000000b0 !important;
+  &::before, &::after { background: none !important; border-radius: var(--ex-r-l) !important; corner-shape: round !important; outline-color: var(--ex-line) !important; }
 }
-#navigator-toolbox:hover::before { opacity: 0.62 !important; }
-/* a window you are not using costs nothing */
-#navigator-toolbox:-moz-window-inactive::before { animation-play-state: paused !important; }
-@keyframes spatium-turn { to { transform: perspective(900px) rotateX(56deg) rotateZ(-360deg); } }
 .zen-workspace-icon, .zen-current-workspace-indicator-icon { transition: scale var(--ex-fast) var(--ex-ease) !important; }
 #zen-workspaces-button toolbarbutton:hover .zen-workspace-icon { scale: 1.25 !important; }
 #zen-sidebar-splitter { background: linear-gradient(transparent, #ffffff80 15%, #ffffff80 85%, transparent) 50% 0 / 1px 100% no-repeat !important; }
 
-/* ---------- 8. Less movement ---------- */
+/* ---------- 8. The top of the window ---------- */
+/* Firefox's bar with bookmark folders. They are planets on the start page. Take this line out to get the bar back. */
+#PersonalToolbar { display: none !important; }
+#browser { border-top: 0 !important; } /* a grey line across the whole window */
+/* close, maximise and minimise are three round buttons on one bubble */
+.titlebar-buttonbox { gap: 2px !important; align-items: center !important; }
+.titlebar-buttonbox-container { background: none !important; }
+.titlebar-button { width: 30px !important; height: 26px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; justify-content: center !important; border-radius: 999px !important; corner-shape: round !important; background: none !important; color: var(--ex-text) !important; transition: background-color var(--ex-fast) !important; }
+.titlebar-button:hover { background: #ffffff24 !important; }
+.titlebar-button.titlebar-close:hover { background: #ffffff !important; color: #050506 !important; }
+.titlebar-button > .toolbarbutton-icon { margin: 0 !important; }
+/* With the address bar in the sidebar they wait above the window. Hold the pointer at the top edge and they come down
+   over the page, which stays where it is. */
+:root[zen-single-toolbar="true"]:not([customizing]) #zen-appcontent-navbar-wrapper {
+  position: relative !important;
+  z-index: 5 !important;
+  height: var(--zen-element-separation) !important;
+  min-height: var(--zen-element-separation) !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  & > #zen-appcontent-navbar-container {
+    position: absolute !important;
+    top: 7px !important;
+    right: 9px !important;
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: var(--glass) !important;
+    box-shadow: inset 0 0 0 1px var(--ex-line), 0 6px 20px #00000090 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    translate: 0 -48px !important;
+    transition: translate 0.22s var(--ex-ease) 0.12s, opacity var(--ex-fast) 0.12s !important;
+  }
+  & .titlebar-buttonbox-container { max-height: none !important; height: auto !important; margin: 0 !important; }
+  &:is(:hover, [zen-has-hover="true"], [has-popup-menu]) > #zen-appcontent-navbar-container { opacity: 1 !important; pointer-events: auto !important; translate: none !important; transition-delay: 0s !important; }
+}
+:root[zen-single-toolbar="true"][zen-window-buttons-reversed="true"] #zen-appcontent-navbar-container { right: auto !important; left: 9px !important; }
+
+/* ---------- 9. Less movement ---------- */
 @media (prefers-reduced-motion: reduce) {
-  #navigator-toolbox::before { animation: none !important; }
-  .toolbarbutton-icon, .tab-icon-stack, .tab-close-button, .zen-workspace-icon, .zen-current-workspace-indicator-icon, #navigator-toolbox::before, .tabbrowser-tab .tab-background { transition: none !important; }
+  #zen-appcontent-navbar-container { transition: none !important; }
+  .toolbarbutton-icon, .tab-icon-stack, .tab-close-button, .zen-workspace-icon, .zen-current-workspace-indicator-icon, .tabbrowser-tab .tab-background { transition: none !important; }
   .toolbarbutton-icon, .tab-icon-stack, .tab-close-button, .zen-workspace-icon { scale: none !important; rotate: none !important; }
 }

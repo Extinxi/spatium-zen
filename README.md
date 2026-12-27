@@ -8,30 +8,30 @@
 <h1 align="center">Spatium</h1>
 <p align="center">A black space theme for <a href="https://zen-browser.app">Zen Browser</a>, with a start page where every folder is a planet.</p>
 
-![The start page: nine planets made of dots circle the clock and the search bar in a galaxy](docs/assets/home.jpg)
+![The start page: nine glass planets with fine lines circle the clock and the search bar](docs/assets/home.jpg)
 
 ## What it is
 
 Spatium has two parts:
 
-- **A theme.** The whole browser is black with white text: sidebar, tabs, menus, split view, settings and error pages. Menus, tabs and buttons are smooth, round bubbles with clear symbols. There are stars in the menus and the sidebar, and a small galaxy turns at the bottom.
-- **A start page.** Every folder is a planet that circles the clock in a galaxy you can fly around in. Click a planet and its links become moons.
+- **A theme.** The whole browser is black with white text: sidebar, tabs, menus, split view, settings and error pages. Menus, tabs and buttons are smooth, round bubbles with clear symbols. Firefox's bar at the top is gone, and the window's own buttons wait above the edge.
+- **A start page.** Every folder is a planet that circles the clock in a space you can fly around in. Click a planet and its links become moons.
 
 | Turn it and fly away from it | An open folder |
 | --- | --- |
-| ![The galaxy seen from above and from farther away](docs/assets/away.jpg) | ![A large planet with its links as moons](docs/assets/folder.jpg) |
+| ![The planets seen from farther away](docs/assets/away.jpg) | ![A large planet with its links as moons](docs/assets/folder.jpg) |
 
 It comes as a base plate: the folders are called Folder 1, Folder 2 and so on, with example links. You fill in your own names and websites in one file.
 
-- **Made of dots.** Planets, rings, the clock, the galaxy and the dust in the air are tens of thousands of loose dots. Move your mouse over them and it brushes them along, and they drift back. Stars are too far away for that. Everything you read is sharp text.
-- **Planets that answer.** Point at a planet and its dots gather into a symbol you choose, ring included.
-- **Free to look around.** Drag to turn the galaxy, scroll to fly closer or away. Scroll towards a planet to land on it. **Back**, Esc or any letter brings you home.
-- **A search bar that knows your links.** Type a few letters and your own links show under it, while their planets take shape. Enter searches the web, or opens an address like `example.com`.
+- **Glass and fine lines.** Planets are clear balls with a few thin lines, a little like a hologram. They travel in thin orbits with a light gliding along. Everything stays sharp however close you fly.
+- **Planets that answer.** Point at a planet and it becomes a round glass button with a symbol you choose.
+- **Free to look around.** Drag to turn it, scroll to fly closer or away. Scroll towards a planet to land on it. **Back**, Esc or any letter brings you home.
+- **A search bar that knows your links.** Type a few letters and your own links show under it, while their planets turn into buttons. Enter searches the web, or opens an address like `example.com`.
 - **Works from the keyboard.** Alt and a number opens a folder, a number opens a link in it, and the arrow keys go from link to link. A middle click opens a link in a new tab.
 - **Quiet when you want it.** Nothing is drawn while the tab is hidden or another program is in front. The settings wheel in the corner has switches for motion and shooting stars.
 - **Fits your window.** The path adapts to tall, wide and split windows, so no planet covers the clock or the search bar.
 
-It runs at your screen's own frame rate. A computer that can't keep up gets fewer dots.
+It runs at your screen's own frame rate. A computer that can't keep up gets a slightly coarser picture.
 
 ## Set it up
 
@@ -93,7 +93,7 @@ Most websites keep their own look. These are the exceptions, each in its own blo
 
 | Site | Change |
 | --- | --- |
-| DuckDuckGo | Stars behind the results |
+| DuckDuckGo | The same black as the rest |
 | Gmail | Turned black. Delete this block if you use Gmail's own dark theme, or it turns white |
 | Discord | With the channel list closed, the mute, deafen and settings buttons are stacked so they don't cover the message box |
 | YouTube | In the narrow menu, the icons are in one line and no arrows lie on top of them. Also works with the "mini guide" of the add-on Zen Internet |

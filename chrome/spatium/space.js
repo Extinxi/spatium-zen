@@ -1,8 +1,8 @@
 /**
- * space.js: what the other files have in common: the canvas, the camera, the pointer's brush and the saved settings.
+ * space.js: what the other files have in common: the canvas, the camera and the saved settings.
  *
- * Everything in space is made of loose dots, drawn by the graphics card on one canvas. sky.js draws the stars and the
- * galaxy, planets.js the planets, the clock and the names, and start.js decides where things are and when to draw.
+ * Everything in space is smooth lines and glass, drawn by the graphics card on one canvas. sky.js draws the orbits,
+ * planets.js the planets, the clock and the names, and start.js decides where things are and when to draw.
  */
 window.SPATIUM = window.SPATIUM || {};
 
@@ -39,7 +39,7 @@ SPATIUM.lens = function (camera = SPATIUM.camera, orbit = SPATIUM.orbit) {
 };
 
 /* Where a point on the path is on screen. Gives [x, y, k, near]: k is how many times as big things there are drawn,
-   near the same without the zoom. sky.js uses the same formula on the graphics card for the dust. */
+   near the same without the zoom. sky.js uses the same formula on the graphics card for the orbits. */
 SPATIUM.onOrbit = function (lens, angle) {
   const back = Math.sin(angle) * lens.deep, away = Math.max(0.12 * lens.F, lens.D - back * lens.cos), k = lens.F / away;
   const x = Math.cos(angle) * lens.wide * k, y = back * lens.sin * k;
@@ -49,8 +49,8 @@ SPATIUM.onOrbit = function (lens, angle) {
 /* ---------- the canvas ---------- */
 /* gl is null without a usable graphics card. style.css then shows plain planets. */
 SPATIUM.gl = (() => {
-  const canvas = document.getElementById("space"), options = { alpha: false, antialias: false, depth: false, powerPreference: "low-power" }; // every dot softens its own edge
-  return canvas.getContext("webgl2", options) || canvas.getContext("webgl", options);
+  const canvas = document.getElementById("space"), options = { alpha: false, antialias: false, depth: false, powerPreference: "low-power" }; // every line softens its own edge
+  return canvas.getContext("webgl2", options);
 })();
 
 /**
@@ -62,12 +62,12 @@ SPATIUM.program = function (vertex, fragment) {
   const { gl } = SPATIUM, parallel = gl.getExtension("KHR_parallel_shader_compile"), program = gl.createProgram();
   const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
     const shader = gl.createShader(type);
-    gl.shaderSource(shader, "precision highp float;\n" + source);
+    gl.shaderSource(shader, "#version 300 es\nprecision highp float;\n" + source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
     return shader;
   });
-  ["aP", "aTo"].forEach((name, i) => gl.bindAttribLocation(program, i, name));
+  gl.bindAttribLocation(program, 0, "aP");
   gl.linkProgram(program);
   return () => {
     if (program.u) return program;
@@ -83,33 +83,7 @@ SPATIUM.program = function (vertex, fragment) {
   };
 };
 
-/* ---------- dots ---------- */
-/**
- * What every program that draws dots starts with.
- *
- * show()    puts a dot on the screen. p is in page pixels and size in screen pixels. Dots smaller than about one and a
- *           half pixels are drawn at that size and dimmed instead, otherwise they flicker while they move.
- * brushed() moves a dot along with a moving pointer, each a little differently. When the pointer stops, uPush fades and
- *           the dots drift back. The stars don't use it: they are too far away to touch.
- */
-SPATIUM.dotStart = `
-  attribute vec4 aP; attribute vec3 aTo;
-  uniform vec2 uWindow, uMouse, uPush; uniform float uRatio, uTime; varying float vLight, vSoft;
-  const float PI = 3.14159265;
-  float own(float i) { return fract(sin(i * 12.9898) * 43758.5453); }
-  vec2 brushed(vec2 p, float q) {
-    vec2 d = (p - uMouse) / (uWindow.y * .075); float a = fract(q * 17.) * 2. * PI, j = fract(q * 53.);
-    return p + (uPush * (.15 + .85 * q * q) + length(uPush) * vec2(cos(a), sin(a)) * j * j * .7) * exp(-dot(d, d));
-  }
-  void show(vec2 p, float size, float light) {
-    float drawn = clamp(size, 1.6, 9.); vLight = min(1., light * min(1., size * size / (drawn * drawn))); vSoft = 1. - min(.75, 1.5 / drawn);
-    if (vLight < .012) { gl_Position = vec4(9., 9., 0., 1.); gl_PointSize = 1.; return; }
-    gl_PointSize = drawn + .6; gl_Position = vec4(p.x / uWindow.x * 2. - 1., 1. - p.y / uWindow.y * 2., 0., 1.);
-  }`;
-SPATIUM.dotEnd = `
-  varying float vLight, vSoft;
-  void main() { gl_FragColor = vec4(vLight * smoothstep(1., vSoft, length(gl_PointCoord * 2. - 1.))); }`;
-
+/* ---------- tools ---------- */
 /* The same numbers every time, so a planet and the sky look the same in every tab. */
 SPATIUM.randomFrom = function (seed) {
   let s = seed || 1;
@@ -122,25 +96,20 @@ SPATIUM.randomFrom = function (seed) {
 };
 
 SPATIUM.tools = {
-  program: (body) => SPATIUM.program(SPATIUM.dotStart + body, SPATIUM.dotEnd),
   buffer(numbers) {
     const { gl } = SPATIUM, b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, numbers, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(numbers), gl.STATIC_DRAW);
     return b;
   },
-  /* four numbers per dot, and three more in a second list if it has one */
-  use(first, second, size = 4) {
+  /* size: how many numbers each point has */
+  use(buffer, size) {
     const { gl } = SPATIUM;
-    gl.bindBuffer(gl.ARRAY_BUFFER, first);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, size, gl.FLOAT, false, 0, 0);
-    if (!second) return gl.disableVertexAttribArray(1);
-    gl.bindBuffer(gl.ARRAY_BUFFER, second);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
   },
-  /* chooses a program and tells it about the window and the pointer. Gives null while it is still being made. */
+  /* chooses a program and tells it about the window. Gives null while it is still being made. */
   begin(ready, view) {
     const { gl } = SPATIUM, p = ready();
     if (!p) return null;
@@ -148,8 +117,8 @@ SPATIUM.tools = {
     gl.uniform2f(p.u.uWindow, view.W, view.H);
     gl.uniform1f(p.u.uRatio ?? null, view.ratio);
     gl.uniform1f(p.u.uTime ?? null, view.time);
-    gl.uniform2f(p.u.uMouse ?? null, view.mouse.x, view.mouse.y);
-    gl.uniform2f(p.u.uPush ?? null, ...view.push);
     return p;
   },
+  /* puts a point that is given in page pixels on the screen */
+  onScreen: "uniform vec2 uWindow; vec4 onScreen(vec2 p) { return vec4(p.x / uWindow.x * 2. - 1., 1. - p.y / uWindow.y * 2., 0., 1.); }",
 };

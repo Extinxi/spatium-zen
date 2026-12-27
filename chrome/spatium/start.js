@@ -21,8 +21,8 @@
   /* what every part needs to know about this frame */
   const view = {
     W: 0, H: 0, ratio: 1, key: "", time: 60, dt: 0, moving: true, gliding: false, settling: true,
-    fly: 0, open: 0, free: 0, flyFrom: [0, 0], calm: [0, 0, 1, 1], // calm: the clock and the search bar, where the galaxy keeps dark
-    mouse: { x: -999, y: -999 }, push: [0, 0], quality: 1, glide,
+    fly: 0, open: 0, free: 0, flyFrom: [0, 0], calm: [0, 0, 1, 1], // calm: the clock and the search bar, where the orbits keep dark
+    mouse: { x: -999, y: -999 }, quality: 1, glide,
   };
   /* Moves a value smoothly towards its goal, at the same pace at 30 and at 240 frames a second. */
   function glide(value, goal, seconds) {
@@ -65,7 +65,7 @@
         spin0: ((h >>> 4) % 628) / 100, // where its turn starts
         rate: TAU / (30 + ((h >>> 12) % 31)), // one turn takes 30 to 60 seconds
         a: 1, hot: 0, light: [0, 0, 1],
-        symbol: look.symbol, filled: look.symbolFilled, letter: name[0].toUpperCase(), // what the dots gather into
+        symbol: look.symbol, filled: look.symbolFilled, letter: name[0].toUpperCase(), // what it shows when you point at it
       },
     };
   }
@@ -283,7 +283,7 @@
 
   /* ---------- folder view ---------- */
   let open = false, big = null, bigMoons = [], target = {}, // target: the planet the camera flies to
-    moons = [], moonAngle = 0, moonsPaused = false, moonSpeed = 1, landed = 0;
+    moons = [], moonPath = null, moonAngle = 0, moonsPaused = false, moonSpeed = 1, landed = 0;
   hold(moonBox, (on) => { moonsPaused = on; wake(); });
 
   /* Opening a folder flies the camera to its planet. The planet moves to the middle and grows, and the others
@@ -313,9 +313,9 @@
     $("inside").textContent = [[folder.groups, "group"], [folder.links, "link"]].filter(([list]) => list?.length).map(([list, what]) => `${list.length} ${what}${list.length > 1 ? "s" : ""}`).join(", ");
 
     big = makePlanet(folder.name, false, folder.planet);
-    Object.assign(big.world, { wide: true, spin0, seen: 1 }); // wide: it may have as many dots as it needs
+    Object.assign(big.world, { spin0, seen: 1 });
     target = { planet: planets[i], x, y, size: r * 2, from: [x, y], side: cos(angle), depth: sin(angle) };
-    bigMoons = satellites.filter((s) => s.planet === planets[i]).map((s) => ({ ...s, world: { ...s.world, to: undefined } }));
+    bigMoons = satellites.filter((s) => s.planet === planets[i]).map((s) => ({ ...s, world: { ...s.world } }));
 
     moons = items.map((item) => {
       const only = item.url || (item.links.length === 1 && item.links[0].url), moon = makePlanet(item.name, true, {}, only);
@@ -368,6 +368,7 @@
     pose(big.world, mix(target.side, 0), mix(target.depth, 0.1), mix(0.9 + 0.2 * target.depth, 1.05));
     // it shows its symbol when you arrive, and again when you point at it
     if (view.fly === 1 && view.moving) landed += view.dt;
+    moonPath = [big.world.x, big.world.y, rx * (0.55 + 0.45 * t), flat * (0.55 + 0.45 * t), 0.3 * here];
     big.world.shown = open && choices.motion && ((view.fly > 0.55 && landed < 1.7) || (landed > 2.4 && hypot(view.mouse.x - big.world.x, view.mouse.y - big.world.y) < big.world.r));
     worlds.push(big.world);
     for (const s of bigMoons) placeSatellite(s, big.world, worlds);
@@ -403,7 +404,6 @@
     camera.zoom = exp(glide(log(camera.zoom), log(goal.zoom), age < 2.5 ? 0.42 : 0.2));
     camera.sway = SWAY * (0.65 * sin(view.time * 0.21) + 0.35 * sin(view.time * 0.13 + 1));
     orbit.roll = -0.05 + 0.006 * sin(view.time * 0.17);
-    view.push = view.push.map((p) => glide(p / 60, 0, 0.34) * 60); // the brushed dots drift back
     if (!pull) spin = glide(spin, 0, 0.7);
   }
   function turn(by) {
@@ -412,13 +412,7 @@
   }
 
   addEventListener("pointermove", (e) => {
-    const { mouse, push } = view, dx = e.clientX - mouse.x, dy = e.clientY - mouse.y;
-    if (choices.motion && mouse.x > -900) {
-      const [x, y] = [push[0] + dx * 0.5, push[1] + dy * 0.5], most = min(1, (innerHeight * 0.045) / (hypot(x, y) || 1));
-      view.push = [x * most, y * most];
-      wake();
-    }
-    Object.assign(mouse, { x: e.clientX, y: e.clientY });
+    Object.assign(view.mouse, { x: e.clientX, y: e.clientY });
     if (!pull || (!dragged && hypot(e.clientX - pull.fromX, e.clientY - pull.fromY) < 6)) return;
     const seconds = max(0.008, (e.timeStamp - pull.t) / 1000), by = -(e.clientX - pull.x) / (open ? innerWidth * 0.3 : orbit.rx * 1.5); // things at the front follow your hand
     dragged = true;
@@ -573,7 +567,7 @@
     gl.viewport(0, 0, w, h);
     gl.clearColor(...stage.back, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const done = sky.draw(view, lens);
+    const done = sky.draw(view, lens, big && view.open > 0 && moonPath);
     if (!stage.ready()) return false;
     const inFront = (world) => world.z > 102; // closer to you than the clock
     stage.show(worlds.filter((world) => !inFront(world)), view);
@@ -603,7 +597,7 @@
       done = draw(moving);
     } catch (problem) { // a graphics card that can't run the programs
       console.warn("Spatium shows plain planets:", problem);
-      withoutDots();
+      withoutCard();
     }
     last = moving || !done ? now : 0;
     if (moving || !done) wake();
@@ -611,7 +605,7 @@
   function wake() {
     asked = asked || requestAnimationFrame(loop);
   }
-  /* A computer that can't keep up gets fewer dots and a coarser picture, in at most three steps. */
+  /* A computer that can't keep up gets a coarser picture, in at most three steps. */
   function keepUp(ms) {
     if (age < 3 || ms > 400) return;
     slow += ms > 27;
@@ -621,10 +615,7 @@
   }
 
   function look() { // you left or came back
-    if (!moves()) {
-      sky?.calm();
-      view.push = [0, 0];
-    }
+    if (!moves()) sky?.calm();
     wake();
   }
   for (const type of ["blur", "focus"]) addEventListener(type, look);
@@ -632,16 +623,16 @@
   /* Nothing tells the page when Zen comes to the front while you are in the address bar, so it asks now and then. */
   setInterval(() => { if (!asked && moves()) wake(); }, 700);
   for (const type of ["resize", "mouseover", "mouseout", "focusin", "focusout", "keydown", "pointerdown"]) addEventListener(type, wake);
-  document.fonts?.ready.then(() => { view.key = fit.key = ""; for (const p of planets) p.name.window = ""; wake(); });
+  document.fonts?.ready.then(() => { view.key = fit.key = ""; for (const p of planets) p.name.window = ""; stage?.newFont(); wake(); });
 
   /* Without a graphics card: plain grey planets, from style.css. */
-  function withoutDots() {
+  function withoutCard() {
     SPATIUM.gl = sky = stage = null;
     body.classList.add("nogl");
     wake();
   }
   /* The card can be reset, for example after sleep. Everything on it is gone then, so start again. */
-  $("space").addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (stage) withoutDots(); });
+  $("space").addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (stage) withoutCard(); });
   $("space").addEventListener("webglcontextrestored", () => location.reload());
 
   /* ---------- the settings wheel ---------- */

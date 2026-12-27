@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.0.0 (27 December 2026)
+
+No more dots. Everything is smooth, round and drawn with fine lines, like the search bar and the tabs already were.
+
+- Planets are balls of clear glass with a few thin lines. Each kind has its own pattern, and rings are smooth discs
+- Point at a planet and it becomes a round glass button with its symbol
+- The galaxy, the dust and the stars are gone. In their place are thin orbits with a light gliding along them
+- The clock is written in smooth numbers
+- Shooting stars are one thin line
+- The start page needs WebGL 2, which Zen has. Without it you get the plain list of folders, as before
+
+The browser window:
+
+- Holding the pointer at the top edge no longer brings Firefox's bar with bookmark folders. A small bubble with minimise, maximise and close comes down instead, and the page stays where it is. `docs/HOW-IT-WORKS.md` says how to get the bar back
+- The sidebar that slides in is one round pane of glass, without the double frame, and the grey line across the window is gone
+- No stars or galaxy in menus, the sidebar, the address bar, new tabs and DuckDuckGo
+- Settings and other built-in pages: pictures of foxes and warning signs in grey, the chosen page is a bubble, and fields get a soft glow in place of a thick ring
+
+Your own `config.js` keeps working. `install.py --apply` takes away `stars.svg`, which is not used any more.
+
 ## 2.0.0 (27 December 2026)
 
 The start page is a place you can move around in, and it answers when you touch it.

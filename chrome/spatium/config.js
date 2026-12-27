@@ -10,7 +10,7 @@
  *   size        about 70 (small) to 125 (large)
  *   ring        true for a ring
  *   tilt        how much it leans, from about -0.5 to 0.5
- *   symbol      what its dots gather into when you point at it: the d of an SVG path, drawn as a line in a box of
+ *   symbol      what it shows when you point at it: the d of an SVG path, drawn as a line in a box of
  *               24 by 24. Add symbolFilled: true for a filled one. Without it you get the first letter of the name.
  *   satellites  small moons that only decorate: { distance, size, seconds } where distance and size
  *               are measured in planet radiuses and seconds is the time for one turn
