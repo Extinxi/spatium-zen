@@ -129,4 +129,6 @@ Known limits: in windows narrower than about 500 pixels some names can touch. Wi
 
 Spatium is free to use and change for yourself. You may not upload it somewhere else, sell it, or present it as your own. The code is public so you can read it and learn from it, but this is a source-available license and not an open source one. The full text is in [LICENSE.md](LICENSE.md).
 
+Spatium is the browser half of the look in [Corvigilium](https://github.com/Extinxi/corvigilium-open), a personal assistant for Windows.
+
 Spatium is an independent project and is not connected to Zen Browser or Mozilla.
